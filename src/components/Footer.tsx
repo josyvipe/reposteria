@@ -1,0 +1,41 @@
+import { Heart } from "lucide-react";
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-border/40 bg-muted/30">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <h3 className="font-heading text-lg font-semibold text-foreground">Dulce Copas</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Postres artesanales en vaso, hechos con los mejores ingredientes y mucho amor.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-heading text-sm font-semibold text-foreground">Enlaces</h3>
+            <ul className="mt-3 space-y-2">
+              {["Inicio", "Productos", "Categorías"].map((item) => (
+                <li key={item}>
+                  <a href="#" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                    {item}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="font-heading text-sm font-semibold text-foreground">Horario</h3>
+            <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
+              <li>Lun - Vie: 9:00 - 21:00</li>
+              <li>Sáb: 10:00 - 22:00</li>
+              <li>Dom: 11:00 - 20:00</li>
+            </ul>
+          </div>
+        </div>
+        <div className="mt-10 flex items-center justify-center gap-1 border-t border-border/40 pt-6 text-center text-xs text-muted-foreground">
+          Hecho con <Heart className="size-3 fill-current text-destructive" /> &mdash; Dulce Copas &copy; {new Date().getFullYear()}
+        </div>
+      </div>
+    </footer>
+  );
+}
