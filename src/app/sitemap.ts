@@ -19,6 +19,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/cookies`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
   ];
 
+  const pagoEntries: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/pago/success`, lastModified: now, changeFrequency: "monthly", priority: 0.2 },
+    { url: `${SITE_URL}/pago/cancel`, lastModified: now, changeFrequency: "monthly", priority: 0.1 },
+  ];
+
   const productEntries: MetadataRoute.Sitemap = products.map((p) => ({
     url: `${SITE_URL}/productos/${slugify(p.name)}`,
     lastModified: now,
@@ -33,5 +38,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticEntries, ...legalEntries, ...productEntries, ...categoryEntries];
+  return [...staticEntries, ...legalEntries, ...pagoEntries, ...productEntries, ...categoryEntries];
 }
