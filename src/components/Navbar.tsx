@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Menu } from "lucide-react";
+import { ShoppingBag, Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet";
@@ -13,6 +13,12 @@ const navLinks = [
   { href: "/productos", label: "Productos" },
 ];
 
+const legalLinks = [
+  { href: "/terminos", label: "Términos y Condiciones" },
+  { href: "/privacidad", label: "Política de Privacidad" },
+  { href: "/cookies", label: "Política de Cookies" },
+];
+
 export default function Navbar() {
   const { totalItems } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -22,7 +28,7 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
           <span className="text-xl font-heading font-bold tracking-tight text-primary">
-            Dulce Copas
+            Llau Dì
           </span>
         </Link>
 
@@ -36,6 +42,25 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
+          <div className="relative group">
+            <button className="flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              Legal
+              <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
+            </button>
+            <div className="absolute left-0 top-full mt-1 w-56 rounded-lg border border-border/40 bg-background/95 backdrop-blur-md opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 shadow-lg">
+              <div className="py-2">
+                {legalLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="block px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
         </nav>
 
         <div className="flex items-center gap-3">
@@ -79,6 +104,21 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
+            <div className="mt-2 border-t border-border/40 pt-2">
+              <span className="mb-2 block text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">
+                Legal
+              </span>
+              {legalLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
           </div>
         </nav>
       )}
