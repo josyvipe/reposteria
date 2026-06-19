@@ -127,7 +127,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               {ADDONS.map((addon) => {
                 const isSelected = selected.has(addon.id);
                 return (
-                  <li key={addon.id}>
+                  <li key={addon.id} className="flex">
                     <button
                       type="button"
                       onClick={() => toggleAddon(addon.id)}
@@ -140,7 +140,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                       )}
                     >
                       <addon.icon
-                        className="size-7 shrink-0 text-primary"
+                        className="size-7 shrink-0 self-start mt-0.5 text-primary"
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />
@@ -149,17 +149,17 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                           <span className="text-sm font-medium text-foreground">
                             {addon.name}
                           </span>
-                          <span className="text-sm font-semibold text-primary">
+                          <span className="text-sm font-semibold text-primary shrink-0">
                             +S/.{addon.price.toFixed(2)}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-xs text-muted-foreground line-clamp-1">
+                        <p className="mt-0.5 text-xs text-muted-foreground">
                           {addon.description}
                         </p>
                       </div>
                       <div
                         className={cn(
-                          "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                          "flex size-5 shrink-0 self-start mt-0.5 items-center justify-center rounded-full border transition-colors",
                           isSelected
                             ? "border-primary bg-primary text-primary-foreground"
                             : "border-border"
