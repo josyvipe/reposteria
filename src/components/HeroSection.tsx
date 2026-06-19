@@ -34,7 +34,7 @@ export default function HeroSection() {
     <section ref={sectionRef} className="relative min-h-screen overflow-hidden">
       <div
         className="absolute inset-0 -z-10"
-        style={{ transform: `translateY(${scrollProgress * 120}px)`, willChange: "transform" }}
+        style={{ transform: `translateY(${scrollProgress * 300}px)`, willChange: "transform" }}
       >
         <Image
           src="/hero-bg.png"
