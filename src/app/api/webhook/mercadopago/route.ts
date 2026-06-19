@@ -35,6 +35,11 @@ export async function POST(request: Request) {
 
       const mappedStatus = statusMap[payment.status ?? ""] ?? "unknown";
 
+      const preferenceId = (payment as any).preference_id;
+      if (!preferenceId) {
+        return NextResponse.json({ error: "Missing preference_id in payment" }, { status: 400 });
+      }
+
       await supabase
         .from("orders")
         .update({
@@ -42,7 +47,7 @@ export async function POST(request: Request) {
           status: mappedStatus,
           updated_at: new Date().toISOString(),
         })
-        .eq("preference_id", payment.preference_id);
+        .eq("preference_id", preferenceId);
     }
 
     return NextResponse.json({ received: true });
