@@ -23,7 +23,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
   const slug = slugify(product.name);
 
   return (
-    <Card className="group overflow-hidden border border-border/50 bg-card shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+    <Card className="group flex h-full flex-col overflow-hidden border border-border/50 bg-card shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
       <Link
         href={`/productos/${slug}`}
         className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xl"
@@ -58,14 +58,12 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </div>
       </Link>
-      <CardContent className="p-4">
-        <div className="mb-1">
-          {product.categories && (
-            <span className="text-xs font-medium text-muted-foreground tracking-wide uppercase">
-              {product.categories.name}
-            </span>
-          )}
-        </div>
+      <CardContent className="flex flex-1 flex-col p-4">
+        {product.categories && (
+          <span className="mb-0.5 text-xs font-medium text-muted-foreground tracking-wide uppercase">
+            {product.categories.name}
+          </span>
+        )}
         <h3 className="font-heading text-lg font-semibold text-foreground leading-tight">
           <Link
             href={`/productos/${slug}`}
@@ -74,7 +72,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
             {product.name}
           </Link>
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">
+        <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-muted-foreground">
           {product.description}
         </p>
       </CardContent>
@@ -84,7 +82,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         </span>
         <Button
           size="sm"
-          onClick={() => addItem(product)}
+          onClick={(e) => { e.preventDefault(); addItem(product); }}
           className="gap-1.5"
           aria-label={`Agregar ${product.name} al carrito`}
         >
