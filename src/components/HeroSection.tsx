@@ -55,7 +55,7 @@ export default function HeroSection() {
         className="absolute inset-0 -z-10 bg-gradient-to-b from-background/50 via-background/30 to-background/80"
         style={{ opacity: overlayOpacity }}
       />
-      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center px-4 pt-28 sm:px-6 sm:pt-40 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <div
             className="font-heading text-7xl font-bold tracking-tight text-foreground sm:text-8xl lg:text-9xl"
