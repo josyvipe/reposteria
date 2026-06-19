@@ -33,6 +33,7 @@ export async function POST(request: Request) {
 
     const total = items.reduce((sum, i) => sum + i.quantity * i.unit_price, 0);
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+    const isLocal = siteUrl.includes("localhost");
 
     const preference = await new Preference(mpClient).create({
       body: {
@@ -43,13 +44,13 @@ export async function POST(request: Request) {
           unit_price: i.unit_price,
           currency_id: "PEN",
         })),
-        payer: customer?.email ? { email: customer.email } : undefined,
+        payer: customer?.email ? { email: customer.email } : {},
         back_urls: {
           success: `${siteUrl}/pago/success`,
           failure: `${siteUrl}/pago/cancel`,
           pending: `${siteUrl}/pago/success`,
         },
-        auto_return: "approved",
+        ...(isLocal ? {} : { auto_return: "approved" }),
         notification_url: `${siteUrl}/api/webhook/mercadopago`,
       },
     });
