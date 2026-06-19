@@ -28,27 +28,32 @@ export default function HeroSection() {
   }, []);
 
   const textReveal = Math.min(Math.max((scrollProgress - 0.05) / 0.25, 0), 1);
-  const bgOpacity = Math.max(0.3, 0.7 - scrollProgress * 0.4);
+  const imgOpacity = Math.max(0.1, 0.85 - scrollProgress * 0.75);
+  const overlayOpacity = Math.min(0.7, 0.1 + scrollProgress * 0.6);
 
   return (
     <section ref={sectionRef} className="relative min-h-screen overflow-hidden">
       <div
         className="absolute inset-0 -z-10"
-        style={{ transform: `translateY(${scrollProgress * 300}px)`, willChange: "transform" }}
+        style={{
+          opacity: imgOpacity,
+          transform: `translateY(${scrollProgress * 300}px)`,
+          willChange: "transform, opacity",
+        }}
       >
         <Image
           src="/hero-bg.png"
           alt=""
           fill
           priority
-          className="object-contain object-center opacity-40 p-8 sm:p-16"
+          className="object-contain object-center p-8 sm:p-16"
           sizes="100vw"
         />
       </div>
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-gradient-to-b from-background/50 via-background/30 to-background/80"
-        style={{ opacity: bgOpacity }}
+        style={{ opacity: overlayOpacity }}
       />
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
