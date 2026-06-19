@@ -1,12 +1,13 @@
+import Link from "next/link";
 import { Heart } from "lucide-react";
 
 export default function Footer() {
   return (
     <footer className="border-t border-border/40 bg-muted/30">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <h3 className="font-heading text-lg font-semibold text-foreground">Dulce Copas</h3>
+            <h3 className="font-heading text-lg font-semibold text-foreground">Llau Dì</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Postres artesanales en vaso, hechos con los mejores ingredientes y mucho amor.
             </p>
@@ -14,13 +15,36 @@ export default function Footer() {
           <div>
             <h3 className="font-heading text-sm font-semibold text-foreground">Enlaces</h3>
             <ul className="mt-3 space-y-2">
-              {["Inicio", "Productos", "Categorías"].map((item) => (
-                <li key={item}>
-                  <a href="#" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-                    {item}
-                  </a>
-                </li>
-              ))}
+              <li>
+                <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                  Inicio
+                </Link>
+              </li>
+              <li>
+                <Link href="/productos" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                  Productos
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="font-heading text-sm font-semibold text-foreground">Legal</h3>
+            <ul className="mt-3 space-y-2">
+              <li>
+                <Link href="/terminos" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                  Términos y Condiciones
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacidad" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                  Política de Privacidad
+                </Link>
+              </li>
+              <li>
+                <Link href="/cookies" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                  Política de Cookies
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
@@ -33,7 +57,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-10 flex items-center justify-center gap-1 border-t border-border/40 pt-6 text-center text-xs text-muted-foreground">
-          Hecho con <Heart className="size-3 fill-current text-destructive" /> &mdash; Dulce Copas &copy; {new Date().getFullYear()}
+          Hecho con <Heart className="size-3 fill-current text-destructive" /> &mdash; Llau Dì &copy; {new Date().getFullYear()}
         </div>
       </div>
     </footer>
