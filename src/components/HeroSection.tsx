@@ -27,7 +27,7 @@ export default function HeroSection() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const textReveal = Math.min(Math.max((scrollProgress - 0.05) / 0.25, 0), 1);
+  const textReveal = Math.min(Math.max(scrollProgress / 0.15, 0), 1);
   const imgOpacity = Math.max(0.1, 0.85 - scrollProgress * 0.75);
   const overlayOpacity = Math.min(0.7, 0.1 + scrollProgress * 0.6);
 
@@ -55,12 +55,12 @@ export default function HeroSection() {
         className="absolute inset-0 -z-10 bg-gradient-to-b from-background/50 via-background/30 to-background/80"
         style={{ opacity: overlayOpacity }}
       />
-      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center px-4 pt-28 sm:px-6 sm:pt-40 lg:px-8">
+      <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col items-center px-4 pt-28 sm:px-6 sm:pt-5 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <div
             className="font-heading text-7xl font-bold tracking-tight text-foreground sm:text-8xl lg:text-9xl"
             style={{
-              opacity: 1 - textReveal * 0.3,
+              opacity: 1 - textReveal * 0.4,
               transform: `translateY(${(1 - textReveal) * -30}px) scale(${0.8 + textReveal * 0.2})`,
               willChange: "transform, opacity",
             }}
