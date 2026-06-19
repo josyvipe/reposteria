@@ -32,14 +32,19 @@ export default function HeroSection() {
 
   return (
     <section ref={sectionRef} className="relative min-h-screen overflow-hidden">
-      <Image
-        src="/hero-bg.png"
-        alt=""
-        fill
-        priority
-        className="object-contain object-center opacity-40 -z-10 p-8 sm:p-16"
-        sizes="100vw"
-      />
+      <div
+        className="absolute inset-0 -z-10"
+        style={{ transform: `translateY(${scrollProgress * 120}px)`, willChange: "transform" }}
+      >
+        <Image
+          src="/hero-bg.png"
+          alt=""
+          fill
+          priority
+          className="object-contain object-center opacity-40 p-8 sm:p-16"
+          sizes="100vw"
+        />
+      </div>
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-gradient-to-b from-background/50 via-background/30 to-background/80"
