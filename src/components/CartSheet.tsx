@@ -84,6 +84,7 @@ function CartItemRow({ item }: { item: CartItemType }) {
 
 export default function CartSheet() {
   const { items, totalPrice, clearCart } = useCart();
+  const [checkingOut, setCheckingOut] = useState(false);
 
   if (items.length === 0) {
     return (
@@ -141,8 +142,38 @@ export default function CartSheet() {
             S/.{totalPrice.toFixed(2)}
           </span>
         </div>
-        <Button className="w-full" size="lg">
-          Ir a Pagar
+        <Button
+          className="w-full"
+          size="lg"
+          disabled={checkingOut}
+          onClick={async () => {
+            setCheckingOut(true);
+            try {
+              const cartItems = items.map((i) => ({
+                id: i.product.id,
+                name: i.product.name,
+                quantity: i.quantity,
+                unit_price: i.product.price + i.addons.reduce((s, a) => s + a.price, 0),
+              }));
+
+              const res = await fetch("/api/checkout", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ items: cartItems }),
+              });
+
+              if (!res.ok) throw new Error("Checkout failed");
+
+              const data = await res.json();
+              clearCart();
+              window.location.href = data.init_point;
+            } catch (err) {
+              console.error(err);
+              setCheckingOut(false);
+            }
+          }}
+        >
+          {checkingOut ? "Procesando..." : "Ir a Pagar"}
         </Button>
       </div>
     </div>
