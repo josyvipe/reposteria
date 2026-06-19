@@ -17,9 +17,8 @@ export default function HeroSection() {
     const onScroll = () => {
       const rect = section.getBoundingClientRect();
       const windowHeight = window.innerHeight;
-      const scrolled = windowHeight - rect.top;
-      const total = windowHeight + rect.height;
-      const progress = Math.min(Math.max(scrolled / total, 0), 1);
+      const scrolledPast = -rect.top;
+      const progress = Math.min(Math.max(scrolledPast / windowHeight, 0), 1);
       setScrollProgress(progress);
     };
 
@@ -28,7 +27,7 @@ export default function HeroSection() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const textReveal = Math.min(Math.max((scrollProgress - 0.05) / 0.2, 0), 1);
+  const textReveal = Math.min(Math.max((scrollProgress - 0.05) / 0.25, 0), 1);
   const bgOpacity = Math.max(0.3, 0.7 - scrollProgress * 0.4);
 
   return (
@@ -52,8 +51,8 @@ export default function HeroSection() {
             className="font-heading text-7xl font-bold tracking-tight text-foreground sm:text-8xl lg:text-9xl"
             style={{
               opacity: 1 - textReveal * 0.3,
-              transform: `translateY(${(1 - textReveal) * -20}px) scale(${0.8 + textReveal * 0.2})`,
-              transition: "none",
+              transform: `translateY(${(1 - textReveal) * -30}px) scale(${0.8 + textReveal * 0.2})`,
+              willChange: "transform, opacity",
             }}
           >
             Llau Dì
@@ -62,8 +61,8 @@ export default function HeroSection() {
           <div
             style={{
               opacity: textReveal,
-              transform: `translateY(${(1 - textReveal) * 60}px)`,
-              transition: "none",
+              transform: `translateY(${(1 - textReveal) * 80}px)`,
+              willChange: "transform, opacity",
             }}
           >
             <div className="mb-6 mt-8 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-medium text-primary">
