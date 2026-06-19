@@ -1,5 +1,5 @@
 -- ============================================================
--- SCRIPT DE INSERCIÓN — Dulce Copas
+-- SCRIPT DE INSERCIÓN — Llau Dì
 -- Ejecutar en el SQL Editor de Supabase
 -- ============================================================
 

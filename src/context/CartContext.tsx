@@ -1,21 +1,21 @@
 "use client";
 
 import { createContext, useContext, useReducer, useCallback, type ReactNode } from "react";
-import type { Product, CartItem } from "@/lib/types";
+import type { Product, CartItem, SelectedAddon } from "@/lib/types";
 
 interface CartState {
   items: CartItem[];
 }
 
 type CartAction =
-  | { type: "ADD_ITEM"; payload: Product }
+  | { type: "ADD_ITEM"; payload: { product: Product; addons: SelectedAddon[] } }
   | { type: "REMOVE_ITEM"; payload: string }
   | { type: "UPDATE_QUANTITY"; payload: { id: string; quantity: number } }
   | { type: "CLEAR_CART" };
 
 const CartContext = createContext<{
   items: CartItem[];
-  addItem: (product: Product) => void;
+  addItem: (product: Product, addons?: SelectedAddon[]) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
@@ -23,20 +23,36 @@ const CartContext = createContext<{
   totalPrice: number;
 } | null>(null);
 
+function addonKey(addons: SelectedAddon[]): string {
+  return addons
+    .map((a) => a.id)
+    .sort()
+    .join("|");
+}
+
+function itemUnitPrice(item: CartItem): number {
+  const addonsTotal = item.addons.reduce((sum, a) => sum + a.price, 0);
+  return item.product.price + addonsTotal;
+}
+
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "ADD_ITEM": {
-      const existing = state.items.find((i) => i.product.id === action.payload.id);
+      const { product, addons } = action.payload;
+      const key = addonKey(addons);
+      const existing = state.items.find(
+        (i) => i.product.id === product.id && addonKey(i.addons) === key
+      );
       if (existing) {
         return {
           items: state.items.map((i) =>
-            i.product.id === action.payload.id
+            i.product.id === product.id && addonKey(i.addons) === key
               ? { ...i, quantity: i.quantity + 1 }
               : i
           ),
         };
       }
-      return { items: [...state.items, { product: action.payload, quantity: 1 }] };
+      return { items: [...state.items, { product, quantity: 1, addons }] };
     }
     case "REMOVE_ITEM":
       return { items: state.items.filter((i) => i.product.id !== action.payload) };
@@ -58,8 +74,8 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, { items: [] });
 
-  const addItem = useCallback((product: Product) => {
-    dispatch({ type: "ADD_ITEM", payload: product });
+  const addItem = useCallback((product: Product, addons: SelectedAddon[] = []) => {
+    dispatch({ type: "ADD_ITEM", payload: { product, addons } });
   }, []);
 
   const removeItem = useCallback((productId: string) => {
@@ -75,7 +91,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const totalItems = state.items.reduce((sum, i) => sum + i.quantity, 0);
-  const totalPrice = state.items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
+  const totalPrice = state.items.reduce(
+    (sum, i) => sum + itemUnitPrice(i) * i.quantity,
+    0
+  );
 
   return (
     <CartContext.Provider

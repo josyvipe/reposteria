@@ -6,11 +6,16 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/context/CartContext";
-import type { Product } from "@/lib/types";
+import type { CartItem as CartItemType } from "@/lib/types";
 
-function CartItemRow({ item }: { item: { product: Product; quantity: number } }) {
+function itemUnitPrice(item: CartItemType): number {
+  return item.product.price + item.addons.reduce((sum, a) => sum + a.price, 0);
+}
+
+function CartItemRow({ item }: { item: CartItemType }) {
   const { removeItem, updateQuantity } = useCart();
   const [imgError, setImgError] = useState(false);
+  const unit = itemUnitPrice(item);
 
   return (
     <div className="flex gap-4">
@@ -33,8 +38,15 @@ function CartItemRow({ item }: { item: { product: Product; quantity: number } })
       <div className="flex flex-1 flex-col justify-between">
         <div>
           <h3 className="text-sm font-medium text-foreground">{item.product.name}</h3>
+          {item.addons.length > 0 && (
+            <ul className="mt-0.5 text-xs text-muted-foreground">
+              {item.addons.map((a) => (
+                <li key={a.id}>+ {a.name}</li>
+              ))}
+            </ul>
+          )}
           <p className="text-sm font-semibold text-primary">
-            S/.{(item.product.price * item.quantity).toFixed(2)}
+            S/.{(unit * item.quantity).toFixed(2)}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -42,6 +54,7 @@ function CartItemRow({ item }: { item: { product: Product; quantity: number } })
             <button
               onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
               className="flex size-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+              aria-label="Reducir cantidad"
             >
               <Minus className="size-3" />
             </button>
@@ -51,6 +64,7 @@ function CartItemRow({ item }: { item: { product: Product; quantity: number } })
             <button
               onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
               className="flex size-7 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+              aria-label="Aumentar cantidad"
             >
               <Plus className="size-3" />
             </button>
@@ -58,6 +72,7 @@ function CartItemRow({ item }: { item: { product: Product; quantity: number } })
           <button
             onClick={() => removeItem(item.product.id)}
             className="flex size-7 items-center justify-center text-muted-foreground transition-colors hover:text-destructive"
+            aria-label="Eliminar del carrito"
           >
             <Trash2 className="size-3.5" />
           </button>
@@ -79,7 +94,7 @@ export default function CartSheet() {
         <div className="flex flex-1 items-center justify-center">
           <div className="text-center">
             <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-muted">
-              <svg className="size-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="size-8 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
               </svg>
             </div>
@@ -104,8 +119,8 @@ export default function CartSheet() {
 
       <div className="flex-1 overflow-y-auto px-6 py-4">
         <div className="space-y-4">
-          {items.map((item) => (
-            <CartItemRow key={item.product.id} item={item} />
+          {items.map((item, idx) => (
+            <CartItemRow key={`${item.product.id}-${idx}`} item={item} />
           ))}
         </div>
       </div>

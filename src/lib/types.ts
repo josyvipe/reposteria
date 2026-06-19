@@ -18,7 +18,24 @@ export interface Product {
   categories?: Category | null;
 }
 
+import type { LucideIcon } from "lucide-react";
+
+export interface Addon {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  icon: LucideIcon;
+}
+
+export interface SelectedAddon {
+  id: string;
+  name: string;
+  price: number;
+}
+
 export interface CartItem {
   product: Product;
   quantity: number;
+  addons: SelectedAddon[];
 }
