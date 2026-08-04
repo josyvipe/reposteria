@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag, Star } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,7 @@ import { useCart } from "@/context/CartContext";
 import { slugify } from "@/lib/slug";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { formatCurrency } from "@/lib/format";
 
 interface ProductCardProps {
   product: Product;
@@ -23,7 +25,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
   const slug = slugify(product.name);
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden border border-border/50 bg-card shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+    <Card className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl">
       <Link
         href={`/productos/${slug}`}
         className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-xl"
@@ -36,7 +38,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               alt={product.name}
               fill
               priority={priority}
-              className="object-cover transition-transform duration-500 group-hover:scale-110"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               onError={() => setImgError(true)}
             />
@@ -58,13 +60,13 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </div>
       </Link>
-      <CardContent className="flex flex-1 flex-col p-4">
+      <CardContent className="flex flex-1 flex-col p-5">
         {product.categories && (
           <span className="mb-0.5 text-xs font-medium text-muted-foreground tracking-wide uppercase">
             {product.categories.name}
           </span>
         )}
-        <h3 className="font-heading text-lg font-semibold text-foreground leading-tight">
+        <h3 className="text-balance font-heading text-xl font-semibold leading-tight text-foreground">
           <Link
             href={`/productos/${slug}`}
             className="transition-colors hover:text-primary focus-visible:outline-none"
@@ -76,14 +78,17 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           {product.description}
         </p>
       </CardContent>
-      <CardFooter className="flex items-center justify-between p-4 pt-0">
-        <span className="font-heading text-xl font-bold text-primary">
-          S/.{product.price.toFixed(2)}
+      <CardFooter className="flex items-center justify-between border-t border-border/40 bg-muted/20 px-5 py-3.5">
+        <span className="font-heading text-xl font-bold tabular-nums text-primary">
+          {formatCurrency(product.price)}
         </span>
         <Button
-          size="sm"
-          onClick={(e) => { e.preventDefault(); addItem(product); }}
-          className="gap-1.5"
+          onClick={(event) => {
+            event.preventDefault();
+            addItem(product);
+            toast.success(`${product.name} se agregó al carrito`);
+          }}
+          className="h-9 gap-1.5 px-3"
           aria-label={`Agregar ${product.name} al carrito`}
         >
           <ShoppingBag className="size-4" aria-hidden="true" />

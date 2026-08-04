@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/lib/products";
-import { JsonLd, productJsonLd, breadcrumbJsonLd } from "@/components/JsonLd";
+import { JsonLd } from "@/components/JsonLd";
+import { productJsonLd, breadcrumbJsonLd } from "@/lib/json-ld";
 import ProductDetail from "./ProductDetail";
+import RelatedProductsCarousel from "@/components/RelatedProductsCarousel";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -12,8 +14,10 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  const products = await getProducts();
-  const { slugify } = await import("@/lib/slug");
+  const [products, { slugify }] = await Promise.all([
+    getProducts(),
+    import("@/lib/slug"),
+  ]);
   return products.map((p) => ({ slug: slugify(p.name) }));
 }
 
@@ -59,6 +63,15 @@ export default async function ProductPage({ params }: PageProps) {
   if (!result) notFound();
 
   const { product, category } = result;
+  const products = await getProducts();
+  const relatedProducts = products
+    .filter((candidate) => candidate.id !== product.id)
+    .sort((a, b) => {
+      const aMatchesCategory = a.category_id === product.category_id ? 1 : 0;
+      const bMatchesCategory = b.category_id === product.category_id ? 1 : 0;
+      return bMatchesCategory - aMatchesCategory;
+    })
+    .slice(0, 8);
 
   return (
     <>
@@ -74,6 +87,7 @@ export default async function ProductPage({ params }: PageProps) {
         ])}
       />
       <ProductDetail product={product} />
+      <RelatedProductsCarousel products={relatedProducts} />
     </>
   );
 }

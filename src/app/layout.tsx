@@ -1,21 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Geist, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/context/CartContext";
+import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "sonner";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://llau-di.pe";
+import { SITE_URL } from "@/lib/config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
 });
@@ -42,7 +36,7 @@ export const metadata: Metadata = {
     template: "%s | Llau Dì",
   },
   description:
-    "Descubre nuestra exclusiva colección de postres en vaso: cremas, natillas, copas heladas y creaciones artesanales. Delivery en Lima, Perú.",
+    "Descubre postres artesanales en vaso con delivery en Abancay y Tamburco por S/ 5.",
   applicationName: "Llau Dì",
   keywords: [
     "postres en vaso",
@@ -52,7 +46,8 @@ export const metadata: Metadata = {
     "copas heladas",
     "tiramisú",
     "Llau Dì",
-    "Lima",
+    "Abancay",
+    "Tamburco",
     "Perú",
   ],
   authors: [{ name: "Llau Dì" }],
@@ -108,18 +103,24 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased`}
+      className={`${geistSans.variable} ${playfair.variable} antialiased`}
     >
       <body
-        suppressHydrationWarning
         className="min-h-dvh flex flex-col bg-background font-sans text-foreground"
       >
+        <a
+          href="#contenido-principal"
+          className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background transition-transform focus:translate-y-0"
+        >
+          Saltar al contenido
+        </a>
         <CartProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <Toaster position="top-right" richColors />
+          <AuthProvider>
+            <Navbar />
+            <main id="contenido-principal" className="flex-1">{children}</main>
+            <Footer />
+            <Toaster position="top-right" richColors offset={80} />
+          </AuthProvider>
         </CartProvider>
       </body>
     </html>

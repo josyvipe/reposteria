@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState, useId } from "react";
-import { Search, ChevronDown, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ProductCard from "@/components/ProductCard";
 import type { Product, Category } from "@/lib/types";
@@ -12,114 +14,175 @@ interface ProductosFiltersProps {
 }
 
 export default function ProductosFilters({ products, categories }: ProductosFiltersProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const selectId = useId();
+
+  const categoryMap = useMemo(
+    () => new Map(categories.map((category) => [category.slug, category.id])),
+    [categories]
+  );
+  const requestedCategory = searchParams.get("categoria") ?? "";
+  const selectedCategory = categoryMap.has(requestedCategory) ? requestedCategory : "";
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const category of categories) {
+      counts.set(
+        category.slug,
+        products.filter((product) => product.category_id === category.id).length
+      );
+    }
+    return counts;
+  }, [categories, products]);
 
   const filtered = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return products.filter((p) => {
-      const matchCategory = selectedCategory
-        ? p.category_id === categories.find((c) => c.slug === selectedCategory)?.id
-        : true;
-      const matchSearch = q
-        ? p.name.toLowerCase().includes(q) ||
-          (p.description?.toLowerCase().includes(q) ?? false)
-        : true;
-      return matchCategory && matchSearch;
-    });
-  }, [products, selectedCategory, searchQuery, categories]);
+    const query = searchQuery.trim().toLocaleLowerCase("es");
+    const categoryId = selectedCategory ? categoryMap.get(selectedCategory) : undefined;
 
-  const hasFilters = searchQuery.length > 0 || selectedCategory.length > 0;
+    return products.filter((product) => {
+      const matchesCategory = !selectedCategory || product.category_id === categoryId;
+      const matchesSearch =
+        !query ||
+        product.name.toLocaleLowerCase("es").includes(query) ||
+        (product.description?.toLocaleLowerCase("es").includes(query) ?? false);
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [products, selectedCategory, searchQuery, categoryMap]);
+
+  const selectedCategoryName = categories.find(
+    (category) => category.slug === selectedCategory
+  )?.name;
+  const hasFilters = searchQuery.trim().length > 0 || selectedCategory.length > 0;
+
+  function chooseCategory(slug: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (slug) params.set("categoria", slug);
+    else params.delete("categoria");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  function clearFilters() {
+    setSearchQuery("");
+    chooseCategory("");
+  }
 
   return (
-    <>
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search
-            className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            inputMode="search"
-            placeholder="Buscar postres por nombre o descripción…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-9 h-10"
-            aria-label="Buscar postres"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              aria-label="Limpiar búsqueda"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
-        <div className="relative w-full sm:w-56">
-          <label htmlFor={selectId} className="sr-only">
-            Filtrar por categoría
-          </label>
-          <select
-            id={selectId}
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="h-10 w-full appearance-none rounded-lg border border-input bg-background pl-3 pr-9 text-sm shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            aria-label="Filtrar por categoría"
-          >
-            <option value="">Todas las categorías</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
+    <section aria-label="Catálogo de productos">
+      <div className="mb-7 rounded-3xl border border-border/60 bg-card/90 p-4 shadow-[0_18px_50px_-36px_color-mix(in_oklch,var(--foreground)_45%,transparent)] backdrop-blur sm:p-5 lg:sticky lg:top-20 lg:z-30">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+          <div className="relative lg:w-[22rem] lg:shrink-0">
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              inputMode="search"
+              placeholder="¿Qué se te antoja hoy?"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              className="h-12 rounded-2xl border-border/70 bg-background pl-11 pr-11 shadow-none"
+              aria-label="Buscar postres"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Limpiar búsqueda"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="mb-2 flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+              Filtrar por categoría
+            </div>
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <Button
+                type="button"
+                size="sm"
+                variant={!selectedCategory ? "default" : "outline"}
+                className="shrink-0 rounded-full px-4"
+                aria-pressed={!selectedCategory}
+                onClick={() => chooseCategory("")}
+              >
+                Todos
+                <span className="rounded-full bg-current/10 px-1.5 text-[0.68rem] tabular-nums">
+                  {products.length}
+                </span>
+              </Button>
+              {categories.map((category) => {
+                const isSelected = selectedCategory === category.slug;
+                return (
+                  <Button
+                    key={category.id}
+                    type="button"
+                    size="sm"
+                    variant={isSelected ? "default" : "outline"}
+                    className="shrink-0 rounded-full px-4"
+                    aria-pressed={isSelected}
+                    onClick={() => chooseCategory(category.slug)}
+                  >
+                    {category.name}
+                    <span className="rounded-full bg-current/10 px-1.5 text-[0.68rem] tabular-nums">
+                      {categoryCounts.get(category.slug) ?? 0}
+                    </span>
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="mb-4 flex items-center justify-between text-sm text-muted-foreground">
-        <p aria-live="polite">
-          {filtered.length} producto{filtered.length !== 1 ? "s" : ""} disponible{filtered.length !== 1 ? "s" : ""}
-        </p>
+      <div className="mb-5 flex min-h-9 flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-heading text-xl font-semibold text-foreground sm:text-2xl">
+            {selectedCategoryName ?? "Todos los sabores"}
+          </p>
+          <p className="mt-0.5 text-sm text-muted-foreground" aria-live="polite">
+            {filtered.length} producto{filtered.length !== 1 ? "s" : ""} disponible{filtered.length !== 1 ? "s" : ""}
+            {searchQuery.trim() ? ` para “${searchQuery.trim()}”` : ""}
+          </p>
+        </div>
         {hasFilters && (
-          <button
-            onClick={() => {
-              setSearchQuery("");
-              setSelectedCategory("");
-            }}
-            className="text-xs font-medium text-primary transition-colors hover:text-primary/80"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
+            <X data-icon="inline-start" aria-hidden="true" />
             Limpiar filtros
-          </button>
+          </Button>
         )}
       </div>
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-muted">
-            <Search className="size-6 text-muted-foreground" aria-hidden="true" />
+        <div className="flex min-h-80 flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card/55 px-6 text-center">
+          <div className="mb-5 flex size-16 items-center justify-center rounded-2xl bg-primary/10">
+            <Search className="size-7 text-primary" aria-hidden="true" />
           </div>
-          <h3 className="font-heading text-lg font-semibold text-foreground">
-            No encontramos resultados
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Intenta con otros términos o cambia la categoría
+          <h2 className="font-heading text-2xl font-semibold text-foreground">
+            No encontramos ese antojo
+          </h2>
+          <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
+            Prueba con otro nombre o explora una categoría diferente.
           </p>
+          <Button type="button" variant="outline" className="mt-5" onClick={clearFilters}>
+            Ver todos los productos
+          </Button>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((product, idx) => (
-            <ProductCard key={product.id} product={product} priority={idx < 4} />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">
+          {filtered.map((product, index) => (
+            <ProductCard key={product.id} product={product} priority={index < 4} />
           ))}
         </div>
       )}
-    </>
+    </section>
   );
 }

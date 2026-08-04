@@ -15,14 +15,6 @@ CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status);
 
 ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
 
--- Allow inserts from the API (service role)
-CREATE POLICY "Enable inserts for service role" ON orders
-  FOR INSERT WITH CHECK (true);
-
--- Allow reads for service role
-CREATE POLICY "Enable reads for service role" ON orders
+-- Public read for order status checks (service_role bypasses RLS for writes)
+CREATE POLICY "Public read access" ON orders
   FOR SELECT USING (true);
-
--- Allow updates for service role (webhook updates status)
-CREATE POLICY "Enable updates for service role" ON orders
-  FOR UPDATE USING (true);

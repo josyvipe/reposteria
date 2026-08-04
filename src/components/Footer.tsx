@@ -7,9 +7,12 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <h3 className="font-heading text-lg font-semibold text-foreground">Llau Dì</h3>
+            <h3 className="font-heading text-lg font-semibold text-foreground">Llau Dí</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Postres artesanales en vaso, hechos con los mejores ingredientes y mucho amor.
+            </p>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+              Delivery en Abancay y Tamburco por S/ 5.
             </p>
           </div>
           <div>
@@ -23,6 +26,11 @@ export default function Footer() {
               <li>
                 <Link href="/productos" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                   Productos
+                </Link>
+              </li>
+              <li>
+                <Link href="/sobre-nosotros" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                  Sobre nosotros
                 </Link>
               </li>
             </ul>
@@ -57,7 +65,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-10 flex items-center justify-center gap-1 border-t border-border/40 pt-6 text-center text-xs text-muted-foreground">
-          Hecho con <Heart className="size-3 fill-current text-destructive" /> &mdash; Llau Dì &copy; {new Date().getFullYear()}
+          Hecho con <Heart className="size-3 fill-current text-destructive" /> &mdash; Llau Dí &copy; {new Date().getFullYear()}
         </div>
       </div>
     </footer>

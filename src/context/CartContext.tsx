@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useReducer, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useReducer, useCallback, useMemo, type ReactNode } from "react";
 import type { Product, CartItem, SelectedAddon } from "@/lib/types";
 
 interface CartState {
@@ -58,11 +58,12 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       return { items: state.items.filter((i) => i.product.id !== action.payload) };
     case "UPDATE_QUANTITY":
       return {
-        items: state.items.map((i) =>
-          i.product.id === action.payload.id
+        items: state.items.flatMap((i) => {
+          const updated = i.product.id === action.payload.id
             ? { ...i, quantity: Math.max(0, action.payload.quantity) }
-            : i
-        ).filter((i) => i.quantity > 0),
+            : i;
+          return updated.quantity > 0 ? [updated] : [];
+        }),
       };
     case "CLEAR_CART":
       return { items: [] };
@@ -96,10 +97,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
     0
   );
 
+  const value = useMemo(
+    () => ({
+      items: state.items,
+      addItem,
+      removeItem,
+      updateQuantity,
+      clearCart,
+      totalItems,
+      totalPrice,
+    }),
+    [state.items, addItem, removeItem, updateQuantity, clearCart, totalItems, totalPrice]
+  );
+
   return (
-    <CartContext.Provider
-      value={{ items: state.items, addItem, removeItem, updateQuantity, clearCart, totalItems, totalPrice }}
-    >
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );

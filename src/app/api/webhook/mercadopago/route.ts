@@ -1,19 +1,68 @@
 import { NextResponse } from "next/server";
 import { MercadoPagoConfig, Payment } from "mercadopago";
 import { createClient } from "@supabase/supabase-js";
+import crypto from "node:crypto";
 
-const mpClient = new MercadoPagoConfig({
-  accessToken: process.env.MP_ACCESS_TOKEN!,
-});
+const accessToken = process.env.MP_ACCESS_TOKEN;
+if (!accessToken) {
+  throw new Error("Missing MP_ACCESS_TOKEN environment variable");
+}
+const mpClient = new MercadoPagoConfig({ accessToken });
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-);
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!serviceRoleKey) {
+  throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY environment variable");
+}
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+if (!supabaseUrl) {
+  throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL environment variable");
+}
+const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+const webhookSecret = process.env.MP_WEBHOOK_SECRET;
+
+const statusMap: Record<string, string> = {
+  approved: "approved",
+  rejected: "rejected",
+  cancelled: "cancelled",
+  refunded: "refunded",
+  charged_back: "chargeback",
+  in_process: "in_process",
+  pending: "pending",
+};
+
+function verifySignature(
+  rawBody: string,
+  signatureHeader: string | null,
+  dataId: string,
+  requestUri: string
+): boolean {
+  if (!signatureHeader || !webhookSecret) return false;
+
+  const parts = signatureHeader.split(",").reduce<Record<string, string>>((acc, part) => {
+    const idx = part.indexOf("=");
+    if (idx !== -1) {
+      acc[part.slice(0, idx).trim()] = part.slice(idx + 1).trim();
+    }
+    return acc;
+  }, {});
+
+  const ts = parts["ts"];
+  const signature = parts["v2"];
+  if (!ts || !signature) return false;
+
+  const template = `${dataId}|${ts}|${requestUri}|${rawBody}`;
+  const hmac = crypto.createHmac("sha256", webhookSecret);
+  hmac.update(template);
+  const expected = hmac.digest("hex");
+
+  return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
+}
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const rawBody = await request.text();
+    const body = JSON.parse(rawBody);
 
     if (body.type === "payment") {
       const paymentId = body.data?.id;
@@ -21,21 +70,25 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Missing payment id" }, { status: 400 });
       }
 
-      const payment = await new Payment(mpClient).get({ id: paymentId });
+      if (webhookSecret) {
+        const xSignature = request.headers.get("x-signature");
+        const verified = verifySignature(
+          rawBody,
+          xSignature,
+          String(paymentId),
+          "/api/webhook/mercadopago"
+        );
+        if (!verified) {
+          console.warn("[webhook] Invalid signature, rejecting request");
+          return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+        }
+      }
 
-      const statusMap: Record<string, string> = {
-        approved: "approved",
-        rejected: "rejected",
-        cancelled: "cancelled",
-        refunded: "refunded",
-        charged_back: "chargeback",
-        in_process: "in_process",
-        pending: "pending",
-      };
+      const payment = await new Payment(mpClient).get({ id: paymentId });
 
       const mappedStatus = statusMap[payment.status ?? ""] ?? "unknown";
 
-      const preferenceId = (payment as any).preference_id;
+      const preferenceId = (payment as { preference_id?: string }).preference_id;
       if (!preferenceId) {
         return NextResponse.json({ error: "Missing preference_id in payment" }, { status: 400 });
       }

@@ -2,6 +2,12 @@ allowBuilds:
   msw: true
   sharp: true
   unrs-resolver: true
+minimumReleaseAge: 0
+trustPolicy: no-downgrade
+overrides:
+  undici-types: 6.27.0
+  eslint-import-resolver-typescript: 4.4.5
+  semver: 7.8.5
 minimumReleaseAgeExclude:
   - '@supabase/auth-js@2.107.0'
   - '@supabase/functions-js@2.107.0'

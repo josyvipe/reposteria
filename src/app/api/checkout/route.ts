@@ -1,15 +1,27 @@
 import { NextResponse } from "next/server";
 import { MercadoPagoConfig, Preference } from "mercadopago";
 import { createClient } from "@supabase/supabase-js";
+import {
+  DELIVERY_FEE,
+  isDeliveryDistrict,
+  type DeliveryType,
+} from "@/lib/delivery";
 
-const mpClient = new MercadoPagoConfig({
-  accessToken: process.env.MP_ACCESS_TOKEN!,
-});
+const accessToken = process.env.MP_ACCESS_TOKEN;
+if (!accessToken) {
+  throw new Error("Missing MP_ACCESS_TOKEN environment variable");
+}
+const mpClient = new MercadoPagoConfig({ accessToken });
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-);
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!serviceRoleKey) {
+  throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY environment variable");
+}
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+if (!supabaseUrl) {
+  throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL environment variable");
+}
+const supabase = createClient(supabaseUrl, serviceRoleKey);
 
 interface CheckoutItem {
   id: string;
@@ -22,22 +34,78 @@ interface CheckoutItem {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { items, customer } = body as {
+    const { items, customer, user_id, delivery_type, delivery_district, delivery_address } = body as {
       items: CheckoutItem[];
       customer?: { name?: string; email?: string };
+      user_id?: string | null;
+      delivery_type?: string;
+      delivery_district?: string | null;
+      delivery_address?: string | null;
     };
 
     if (!items?.length) {
       return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
     }
 
-    const total = items.reduce((sum, i) => sum + i.quantity * i.unit_price, 0);
+    if (!items.every(
+      (i) =>
+        typeof i.id === "string" &&
+        typeof i.name === "string" &&
+        Number.isInteger(i.quantity) &&
+        i.quantity > 0 &&
+        i.quantity <= 99 &&
+        typeof i.unit_price === "number" &&
+        i.unit_price > 0
+    )) {
+      return NextResponse.json({ error: "Invalid item data" }, { status: 400 });
+    }
+
+    if (delivery_type !== "pickup" && delivery_type !== "delivery") {
+      return NextResponse.json(
+        { error: "Selecciona un método de entrega válido." },
+        { status: 400 }
+      );
+    }
+
+    const deliveryType: DeliveryType = delivery_type;
+    const normalizedAddress = delivery_address?.trim() ?? "";
+
+    if (
+      deliveryType === "delivery" &&
+      (!isDeliveryDistrict(delivery_district) ||
+        normalizedAddress.length < 5 ||
+        normalizedAddress.length > 200)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "El delivery solo está disponible en Abancay y Tamburco. Ingresa una dirección válida.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const deliveryCost = deliveryType === "delivery" ? DELIVERY_FEE : 0;
+    const productTotal = items.reduce((sum, i) => sum + i.quantity * i.unit_price, 0);
+    const total = productTotal + deliveryCost;
+    const paymentItems =
+      deliveryType === "delivery"
+        ? [
+            ...items,
+            {
+              id: "delivery-abancay",
+              name: `Delivery a ${delivery_district}`,
+              quantity: 1,
+              unit_price: DELIVERY_FEE,
+            },
+          ]
+        : items;
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
     const isLocal = siteUrl.includes("localhost");
 
     const preference = await new Preference(mpClient).create({
       body: {
-        items: items.map((i) => ({
+        items: paymentItems.map((i) => ({
           id: i.id,
           title: i.name,
           quantity: i.quantity,
@@ -61,6 +129,11 @@ export async function POST(request: Request) {
       items,
       customer: customer ?? null,
       total,
+      user_id: user_id ?? null,
+      delivery_type: deliveryType,
+      delivery_district: deliveryType === "delivery" ? delivery_district : null,
+      delivery_address: deliveryType === "delivery" ? normalizedAddress : null,
+      delivery_cost: deliveryCost,
     });
 
     if (dbError) {

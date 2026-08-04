@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getProducts, getCategories } from "@/lib/products";
 import { slugify } from "@/lib/slug";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://llau-di.pe";
+import { SITE_URL } from "@/lib/config";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
@@ -11,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/productos`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/sobre-nosotros`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   ];
 
   const legalEntries: MetadataRoute.Sitemap = [

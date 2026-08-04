@@ -1,112 +1,104 @@
 import type { Metadata } from "next";
+import { ShieldCheck } from "lucide-react";
+import LegalPageShell from "@/components/LegalPageShell";
 
 export const metadata: Metadata = {
-  title: "Política de Privacidad | Llau Dì",
+  title: "Política de Privacidad",
   description:
-    "Política de Privacidad de Llau Dì. Conoce cómo recopilamos, utilizamos y protegemos tus datos personales de acuerdo con la Ley 29733.",
+    "Conoce cómo Llau Dì recopila, utiliza y protege tus datos personales de acuerdo con la Ley 29733.",
 };
 
 export default function PrivacidadPage() {
   return (
-    <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-        Política de Privacidad
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Última actualización: Junio 2026
-      </p>
+    <LegalPageShell
+      activePage="privacidad"
+      eyebrow="Tus datos, con transparencia"
+      title="Política de Privacidad"
+      description="Aquí explicamos qué información necesitamos para atender tus pedidos, para qué la usamos y qué derechos tienes sobre ella."
+      updated="Julio de 2026"
+      icon={<ShieldCheck className="size-8" aria-hidden="true" />}
+    >
+      <section>
+        <h2>1. Responsable del tratamiento</h2>
+        <p>
+          <strong>Llau Dì</strong>, con atención en la provincia de Abancay, Perú, es responsable del
+          tratamiento de los datos personales recopilados a través de este sitio web, de conformidad con
+          la Ley N.º 29733, Ley de Protección de Datos Personales, y su Reglamento.
+        </p>
+      </section>
 
-      <div className="mt-8 space-y-6 text-sm leading-relaxed text-muted-foreground">
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">1. Responsable del Tratamiento</h2>
-          <p>
-            <strong>Llau Dì</strong>, con domicilio en Lima, Perú, es el responsable del tratamiento de los datos 
-            personales recopilados a través de este sitio web, en cumplimiento de la Ley 29733, Ley de Protección 
-            de Datos Personales, y su Reglamento.
-          </p>
-        </section>
+      <section>
+        <h2>2. Datos que recopilamos</h2>
+        <p>Para procesar tus pedidos y brindarte una atención adecuada podemos solicitar:</p>
+        <ul className="list-disc">
+          <li>Nombre y apellidos.</li>
+          <li>Dirección de correo electrónico y número de teléfono.</li>
+          <li>Dirección de entrega en Abancay o Tamburco.</li>
+          <li>Información e historial de pedidos.</li>
+        </ul>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">2. Datos que Recopilamos</h2>
-          <p>
-            Para procesar tus pedidos y brindarte una experiencia personalizada, recopilamos la siguiente 
-            información:
-          </p>
-          <ul className="mt-2 list-disc pl-6 space-y-1">
-            <li>Nombre y apellidos</li>
-            <li>Dirección de correo electrónico</li>
-            <li>Número de teléfono</li>
-            <li>Dirección de entrega</li>
-            <li>Historial de compras</li>
-          </ul>
-        </section>
+      <section>
+        <h2>3. Finalidad del tratamiento</h2>
+        <p>Tus datos personales podrán ser utilizados para:</p>
+        <ul className="list-disc">
+          <li>Gestionar, procesar y entregar tus pedidos.</li>
+          <li>Comunicarte el estado de la compra o resolver consultas.</li>
+          <li>Enviar información promocional únicamente con tu autorización.</li>
+          <li>Mejorar nuestros productos, la atención y la experiencia del sitio.</li>
+          <li>Cumplir obligaciones legales y fiscales aplicables.</li>
+        </ul>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">3. Finalidad del Tratamiento</h2>
-          <p>Tus datos personales serán utilizados para las siguientes finalidades:</p>
-          <ul className="mt-2 list-disc pl-6 space-y-1">
-            <li>Gestión y procesamiento de pedidos</li>
-            <li>Comunicación sobre el estado de tu pedido</li>
-            <li>Envío de información promocional (previa autorización)</li>
-            <li>Mejora de nuestros productos y servicios</li>
-            <li>Cumplimiento de obligaciones legales y fiscales</li>
-          </ul>
-        </section>
+      <section>
+        <h2>4. Base legal</h2>
+        <p>
+          El tratamiento se sustenta en tu consentimiento, cuando corresponda, y en la ejecución de la
+          relación de compraventa necesaria para preparar, cobrar y entregar el pedido solicitado.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">4. Base Legal</h2>
-          <p>
-            El tratamiento de tus datos personales se basa en tu consentimiento expreso al aceptar esta Política 
-            de Privacidad, así como en la ejecución del contrato de compraventa de productos.
-          </p>
-        </section>
+      <section>
+        <h2>5. Derechos ARCO</h2>
+        <p>
+          Puedes ejercer tus derechos de Acceso, Rectificación, Cancelación y Oposición sobre tus datos
+          personales a través de los canales de contacto disponibles en el sitio. Atenderemos la solicitud
+          dentro de los plazos previstos por la normativa peruana aplicable.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">5. Derechos ARCO</h2>
-          <p>
-            De acuerdo con la Ley 29733, tienes derecho a ejercer los derechos de Acceso, Rectificación, 
-            Cancelación y Oposición (ARCO) sobre tus datos personales. Para ejercer estos derechos, 
-            puedes contactarnos a través de los canales dispuestos en nuestro sitio web.
-          </p>
-          <p className="mt-2">
-            Tu solicitud será atendida en un plazo máximo de 30 días hábiles, de conformidad con la normativa 
-            aplicable.
-          </p>
-        </section>
+      <section>
+        <h2>6. Conservación de la información</h2>
+        <p>
+          Conservaremos tus datos solo durante el tiempo necesario para las finalidades informadas y por
+          los periodos adicionales que exijan las obligaciones legales o fiscales correspondientes.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">6. Plazo de Conservación</h2>
-          <p>
-            Conservaremos tus datos personales durante el tiempo necesario para cumplir con las finalidades 
-            descritas en esta política, y durante los plazos legales establecidos por la normativa peruana 
-            aplicable.
-          </p>
-        </section>
+      <section>
+        <h2>7. Seguridad</h2>
+        <p>
+          Aplicamos medidas técnicas y organizativas razonables para reducir el riesgo de acceso no
+          autorizado, pérdida, alteración o divulgación indebida de la información personal.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">7. Medidas de Seguridad</h2>
-          <p>
-            Implementamos medidas de seguridad técnicas, organizativas y legales para proteger tus datos 
-            personales contra el acceso no autorizado, la pérdida, la alteración o la divulgación indebida.
-          </p>
-        </section>
+      <section>
+        <h2>8. Proveedores necesarios</h2>
+        <p>
+          Determinados datos podrán ser tratados por proveedores indispensables para operar el servicio,
+          como la plataforma de pagos, autenticación y almacenamiento. Solo se comparte la información
+          necesaria para cumplir la función correspondiente o una obligación legal.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">8. Transferencia de Datos</h2>
-          <p>
-            No compartimos tus datos personales con terceros, excepto cuando sea necesario para el procesamiento 
-            de pedidos (empresas de delivery) o por obligación legal.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">9. Contacto</h2>
-          <p>
-            Si tienes preguntas sobre esta Política de Privacidad o deseas ejercer tus derechos ARCO, 
-            puedes contactarnos a través de los medios dispuestos en nuestro sitio web.
-          </p>
-        </section>
-      </div>
-    </article>
+      <section>
+        <h2>9. Contacto</h2>
+        <p>
+          Si tienes preguntas sobre esta política o deseas ejercer tus derechos, utiliza los medios de
+          contacto disponibles en Llau Dì e identifica claramente tu solicitud.
+        </p>
+      </section>
+    </LegalPageShell>
   );
 }

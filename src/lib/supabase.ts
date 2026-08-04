@@ -1,7 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+if (!supabaseUrl) {
+  throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL environment variable");
+}
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+if (!supabaseAnonKey) {
+  throw new Error("Missing NEXT_PUBLIC_SUPABASE_ANON_KEY environment variable");
+}
 
 const REQUEST_TIMEOUT_MS = 4000;
 
@@ -13,11 +19,7 @@ const fetchWithTimeout: typeof fetch = (input, init) => {
   );
 };
 
-export const supabase = createClient(
-  supabaseUrl ?? "https://invalid.supabase.co",
-  supabaseAnonKey ?? "invalid-anon-key",
-  {
-    global: { fetch: fetchWithTimeout },
-    auth: { persistSession: false, autoRefreshToken: false },
-  }
-);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  global: { fetch: fetchWithTimeout },
+  auth: { persistSession: false, autoRefreshToken: false },
+});

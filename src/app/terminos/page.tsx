@@ -1,111 +1,108 @@
 import type { Metadata } from "next";
+import { FileText } from "lucide-react";
+import LegalPageShell from "@/components/LegalPageShell";
 
 export const metadata: Metadata = {
-  title: "Términos y Condiciones | Llau Dì",
+  title: "Términos y Condiciones",
   description:
-    "Términos y Condiciones de uso del sitio web Llau Dì. Información sobre compras, envíos, devoluciones y más.",
+    "Condiciones de compra, pago y delivery de Llau Dì en los distritos de Abancay y Tamburco.",
 };
 
 export default function TerminosPage() {
   return (
-    <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-        Términos y Condiciones
-      </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Última actualización: Junio 2026
-      </p>
+    <LegalPageShell
+      activePage="terminos"
+      eyebrow="Reglas claras para tu pedido"
+      title="Términos y Condiciones"
+      description="Estas condiciones explican cómo comprar, pagar y recibir los postres de Llau Dì mediante nuestro sitio web."
+      updated="Julio de 2026"
+      icon={<FileText className="size-8" aria-hidden="true" />}
+    >
+      <section>
+        <h2>1. Identificación del titular</h2>
+        <p>
+          Este sitio web es operado por <strong>Llau Dì</strong>, con atención en la provincia de Abancay,
+          Perú. Al navegar o comprar en el sitio aceptas estos Términos y Condiciones.
+        </p>
+      </section>
 
-      <div className="mt-8 space-y-6 text-sm leading-relaxed text-muted-foreground">
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">1. Identificación del Titular</h2>
-          <p>
-            El presente sitio web es operado por <strong>Llau Dì</strong>, con domicilio en Lima, Perú. 
-            El acceso y uso del sitio web atribuye la condición de usuario e implica la aceptación plena 
-            y sin reservas de todas y cada una de las disposiciones incluidas en estos Términos y Condiciones.
-          </p>
-        </section>
+      <section>
+        <h2>2. Objeto</h2>
+        <p>
+          A través del sitio ofrecemos postres artesanales y bebidas para su compra en línea y posterior
+          entrega dentro de nuestra zona de cobertura.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">2. Objeto</h2>
-          <p>
-            A través de nuestro sitio web, ofrecemos a los usuarios la posibilidad de adquirir postres artesanales 
-            en vaso, elaborados con ingredientes de alta calidad, para su entrega a domicilio en Lima, Perú.
-          </p>
-        </section>
+      <section>
+        <h2>3. Proceso de compra</h2>
+        <p>
+          El usuario selecciona productos, cantidades y complementos, revisa el carrito y proporciona la
+          información necesaria para completar el pago y la entrega. Antes de confirmar, se muestra el
+          detalle del consumo y el costo de delivery.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">3. Proceso de Compra</h2>
-          <p>
-            Para realizar una compra, el usuario deberá seguir el proceso de navegación y agregar los productos 
-            deseados al carrito de compras. Una vez confirmado el pedido, se enviará un correo electrónico de 
-            confirmación con los detalles de la compra.
-          </p>
-        </section>
+      <section>
+        <h2>4. Precios y formas de pago</h2>
+        <p>
+          Los precios se muestran en soles peruanos (S/). El importe final aparece antes del pago e incluye
+          los productos seleccionados, complementos y el delivery cuando corresponda. Los medios habilitados
+          se informan durante el proceso de compra.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">4. Precios y Formas de Pago</h2>
-          <p>
-            Todos los precios se muestran en Soles Peruanos (S/) e incluyen el Impuesto General a las Ventas (IGV). 
-            Nos reservamos el derecho de modificar los precios en cualquier momento, sin previo aviso. 
-            Los medios de pago disponibles se indicarán durante el proceso de compra.
-          </p>
-        </section>
+      <section className="ring-1 ring-primary/15">
+        <h2>5. Delivery en Abancay y Tamburco</h2>
+        <p>
+          El delivery funciona únicamente en los distritos de <strong>Abancay y Tamburco</strong>, provincia
+          de Abancay. Tiene un recargo fijo de <strong>S/ 5</strong>, añadido al monto de consumo y visible
+          antes de pagar. El tiempo de entrega puede variar según la dirección, demanda, disponibilidad de
+          productos y circunstancias ajenas a nuestro control.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">5. Envíos y Entregas</h2>
-          <p>
-            Realizamos entregas en Lima Metropolitana. Los plazos de entrega se indicarán durante el proceso de compra 
-            y pueden variar según la ubicación y la disponibilidad de productos. No nos responsabilizamos por retrasos 
-            causados por terceros o por fuerza mayor.
-          </p>
-        </section>
+      <section>
+        <h2>6. Cambios y cancelaciones</h2>
+        <p>
+          Debido a que los productos son alimentos preparados, cualquier cambio o cancelación debe
+          solicitarse cuanto antes y antes de que comience la preparación. Su aceptación dependerá del
+          estado del pedido.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">6. Derecho de Desistimiento</h2>
-          <p>
-            El usuario tiene derecho a desistir del contrato dentro de los 7 días hábiles siguientes a la recepción 
-            del producto, de acuerdo con la normativa peruana aplicable. Los productos deben ser devueltos en su 
-            estado original. Los gastos de devolución correrán por cuenta del usuario, salvo que el producto 
-            presente defectos.
-          </p>
-        </section>
+      <section>
+        <h2>7. Incidencias y reclamaciones</h2>
+        <p>
+          Si el pedido llega incompleto, equivocado o en condiciones inadecuadas, contáctanos mediante los
+          canales disponibles, de preferencia inmediatamente después de recibirlo. Evaluaremos el caso y
+          ofreceremos una solución según corresponda.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">7. Devoluciones y Reclamaciones</h2>
-          <p>
-            Para proceder con una devolución o reclamación, el usuario deberá contactarnos a través de los canales 
-            habilitados en el sitio web dentro de las 48 horas siguientes a la recepción del pedido. Evaluaremos 
-            cada caso de forma individual y buscaremos la mejor solución.
-          </p>
-        </section>
+      <section>
+        <h2>8. Propiedad intelectual</h2>
+        <p>
+          Las imágenes, textos, logotipos y diseños del sitio pertenecen a Llau Dì o se utilizan con la
+          autorización correspondiente. No pueden reproducirse o modificarse sin permiso expreso.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">8. Propiedad Intelectual</h2>
-          <p>
-            Todos los contenidos del sitio web, incluyendo imágenes, textos, logotipos y diseños, son propiedad 
-            de Llau Dì o cuentan con la autorización correspondiente para su uso. Queda prohibida la reproducción, 
-            distribución o modificación sin autorización expresa.
-          </p>
-        </section>
+      <section>
+        <h2>9. Legislación aplicable</h2>
+        <p>
+          Estos términos se rigen por la legislación de la República del Perú. Cualquier controversia se
+          atenderá conforme a las normas y autoridades competentes aplicables.
+        </p>
+      </section>
 
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">9. Legislación Aplicable</h2>
-          <p>
-            Estos Términos y Condiciones se rigen por la legislación de la República del Perú. Cualquier 
-            controversia derivada del uso del sitio web será sometida a la jurisdicción de los tribunales 
-            de Lima, Perú.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">10. Contacto</h2>
-          <p>
-            Para cualquier consulta relacionada con estos Términos y Condiciones, puede contactarnos a través 
-            de los medios dispuestos en nuestro sitio web.
-          </p>
-        </section>
-      </div>
-    </article>
+      <section>
+        <h2>10. Contacto</h2>
+        <p>
+          Para consultas relacionadas con una compra o con estas condiciones, utiliza los canales de
+          atención disponibles en el sitio e indica, si corresponde, el número o detalle del pedido.
+        </p>
+      </section>
+    </LegalPageShell>
   );
 }

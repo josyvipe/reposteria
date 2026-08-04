@@ -70,8 +70,7 @@ export const getProductBySlug = cache(
     const products = await getProducts();
     const product = products.find((p) => slugify(p.name) === slug);
     if (!product) return null;
-    const categories = await getCategories();
-    const category = categories.find((c) => c.id === product.category_id) ?? null;
+    const category = product.categories ?? null;
     return { product, category };
   }
 );
