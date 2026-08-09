@@ -22,6 +22,7 @@ export interface Product {
   created_at: string;
   ingredients: string | null;
   size_options: SizeOption[] | null;
+  stock: number | null;
   categories?: Category | null;
 }
 
@@ -57,5 +58,33 @@ export interface Profile {
   full_name: string | null;
   phone: string | null;
   address: string | null;
+  role: "customer" | "admin" | null;
+  created_at: string;
+}
+
+export interface Order {
+  id: string;
+  preference_id: string;
+  payment_id: string | null;
+  status: string;
+  items: { name: string; quantity: number; unit_price: number; id?: string }[];
+  customer: { name?: string; email?: string } | null;
+  total: number;
+  user_id: string | null;
+  delivery_type: "pickup" | "delivery" | null;
+  delivery_district: string | null;
+  delivery_address: string | null;
+  delivery_cost: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrderEvent {
+  id: string;
+  order_id: string;
+  event: string;
+  from_status: string | null;
+  to_status: string | null;
+  meta: Record<string, unknown> | null;
   created_at: string;
 }

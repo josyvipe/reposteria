@@ -10,6 +10,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
 import { slugify } from "@/lib/slug";
+import { isOutOfStock } from "@/lib/stock";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/format";
@@ -23,6 +24,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
   const { addItem } = useCart();
   const [imgError, setImgError] = useState(false);
   const slug = slugify(product.name);
+  const soldOut = isOutOfStock(product);
 
   return (
     <Card className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl">
@@ -57,6 +59,11 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               Destacado
             </Badge>
           )}
+          {soldOut && (
+            <Badge variant="destructive" className="absolute right-3 top-3 backdrop-blur-sm">
+              Agotado
+            </Badge>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </div>
       </Link>
@@ -89,10 +96,15 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
             toast.success(`${product.name} se agregó al carrito`);
           }}
           className="h-9 gap-1.5 px-3"
-          aria-label={`Agregar ${product.name} al carrito`}
+          disabled={soldOut}
+          aria-label={
+            soldOut
+              ? `${product.name} agotado`
+              : `Agregar ${product.name} al carrito`
+          }
         >
           <ShoppingBag className="size-4" aria-hidden="true" />
-          Agregar
+          {soldOut ? "Agotado" : "Agregar"}
         </Button>
       </CardFooter>
     </Card>

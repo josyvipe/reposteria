@@ -6,6 +6,7 @@ import {
   isDeliveryDistrict,
   type DeliveryType,
 } from "@/lib/delivery";
+import { recordOrderEvent } from "@/lib/order-events";
 
 const accessToken = process.env.MP_ACCESS_TOKEN;
 if (!accessToken) {
@@ -67,6 +68,40 @@ export async function POST(request: Request) {
       );
     }
 
+    // Validación de stock contra la base de datos (los ids provienen del cliente).
+    const productIds = items.map((item) => item.id);
+    const { data: stockRows, error: stockError } = await supabase
+      .from("products")
+      .select("id, name, stock")
+      .in("id", productIds);
+
+    if (stockError) {
+      console.error("Stock check error:", stockError);
+      return NextResponse.json({ error: "No se pudo verificar el stock." }, { status: 500 });
+    }
+
+    const stockById = new Map(stockRows?.map((row) => [row.id, row]) ?? []);
+    for (const item of items) {
+      const product = stockById.get(item.id);
+      if (!product) {
+        return NextResponse.json(
+          { error: "Uno de los productos del carrito ya no está disponible." },
+          { status: 400 }
+        );
+      }
+      if (typeof product.stock === "number" && item.quantity > product.stock) {
+        return NextResponse.json(
+          {
+            error:
+              product.stock <= 0
+                ? `"${product.name}" está agotado. Retíralo del carrito para continuar.`
+                : `Solo quedan ${product.stock} unidades de "${product.name}". Ajusta la cantidad.`,
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const deliveryType: DeliveryType = delivery_type;
     const normalizedAddress = delivery_address?.trim() ?? "";
 
@@ -123,7 +158,7 @@ export async function POST(request: Request) {
       },
     });
 
-    const { error: dbError } = await supabase.from("orders").insert({
+    const { data: insertedOrder, error: dbError } = await supabase.from("orders").insert({
       preference_id: preference.id,
       status: "pending",
       items,
@@ -134,10 +169,15 @@ export async function POST(request: Request) {
       delivery_district: deliveryType === "delivery" ? delivery_district : null,
       delivery_address: deliveryType === "delivery" ? normalizedAddress : null,
       delivery_cost: deliveryCost,
-    });
+    }).select("id").single();
 
     if (dbError) {
       console.error("Failed to save order:", dbError);
+    } else if (insertedOrder) {
+      await recordOrderEvent(supabase, insertedOrder.id, "created", {
+        fromStatus: null,
+        toStatus: "pending",
+      });
     }
 
     return NextResponse.json({ init_point: preference.init_point });

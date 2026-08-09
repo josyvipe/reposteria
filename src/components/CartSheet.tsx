@@ -327,6 +327,12 @@ export default function CartSheet() {
                 body: JSON.stringify({
                   items: cartItems,
                   user_id: user?.id ?? null,
+                  customer: user
+                    ? {
+                        name: user.user_metadata?.full_name ?? undefined,
+                        email: user.email ?? undefined,
+                      }
+                    : undefined,
                   delivery_type: deliveryType,
                   delivery_district: deliveryType === "delivery" ? district : null,
                   delivery_address: deliveryType === "delivery" ? address.trim() : null,

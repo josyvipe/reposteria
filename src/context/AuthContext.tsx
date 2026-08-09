@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import { createClient, type User, type Session } from "@supabase/supabase-js";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
+import type { Profile } from "@/lib/types";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -11,6 +12,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 interface AuthContextValue {
   user: User | null;
   session: Session | null;
+  profile: Profile | null;
+  isAdmin: boolean;
   loading: boolean;
   initialized: boolean;
   signIn: (email: string, password: string) => Promise<{ error?: string }>;
@@ -25,29 +28,41 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [initialized, setInitialized] = useState(false);
+
+  const loadProfile = useCallback(async (userId: string | null) => {
+    if (!userId) {
+      setProfile(null);
+      return;
+    }
+    const { data } = await supabase
+      .from("profiles")
+      .select("id, full_name, phone, address, role, created_at")
+      .eq("id", userId)
+      .maybeSingle();
+    setProfile((data as Profile) ?? null);
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session: s } }) => {
       setSession(s);
       setUser(s?.user ?? null);
+      void loadProfile(s?.user?.id ?? null);
       setLoading(false);
       setInitialized(true);
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
-      if (event === "SIGNED_OUT") {
-        setSession(null);
-        setUser(null);
-      } else if (s) {
-        setSession(s);
-        setUser(s.user);
-      }
+      const nextUser = event === "SIGNED_OUT" ? null : (s?.user ?? null);
+      setSession(s);
+      setUser(nextUser);
+      void loadProfile(nextUser?.id ?? null);
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [loadProfile]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     const { error, data } = await supabase.auth.signInWithPassword({ email, password });
@@ -64,10 +79,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (profileError && process.env.NODE_ENV !== "production") {
         console.warn("[auth] No se pudo asegurar el perfil:", profileError.message);
       }
+      void loadProfile(data.user.id);
     }
 
     return {};
-  }, []);
+  }, [loadProfile]);
 
   const signUp = useCallback(async (email: string, password: string, fullName: string) => {
     const { error, data } = await supabase.auth.signUp({
@@ -88,9 +104,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (profileError && process.env.NODE_ENV !== "production") {
         console.warn("[auth] No se pudo crear el perfil:", profileError.message);
       }
+      void loadProfile(data.user.id);
     }
     return { needsEmailConfirmation: !data.session };
-  }, []);
+  }, [loadProfile]);
 
   const resetPassword = useCallback(async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -106,10 +123,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
+    setProfile(null);
   }, []);
 
+  const isAdmin = profile?.role === "admin";
+
   return (
-    <AuthContext.Provider value={{ user, session, loading, initialized, signIn, signUp, resetPassword, updatePassword, signOut }}>
+    <AuthContext.Provider value={{ user, session, profile, isAdmin, loading, initialized, signIn, signUp, resetPassword, updatePassword, signOut }}>
       {children}
     </AuthContext.Provider>
   );

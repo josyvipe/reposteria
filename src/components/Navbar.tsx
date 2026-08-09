@@ -23,7 +23,7 @@ const legalLinks = [
 
 export default function Navbar() {
   const { totalItems } = useCart();
-  const { user, loading, signOut } = useAuth();
+  const { user, isAdmin, loading, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [visible, setVisible] = useState(true);
   const lastScroll = useRef(0);
@@ -106,12 +106,20 @@ export default function Navbar() {
                 </button>
                 <div className="invisible absolute right-0 top-full mt-2 w-48 translate-y-1 rounded-xl border border-border/50 bg-background/95 opacity-0 shadow-xl backdrop-blur-xl transition-[opacity,transform,visibility] duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                   <div className="py-2">
-                    <Link href="/perfil" className="block px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-                      Mi Perfil
-                    </Link>
-                    <Link href="/pedidos" className="block px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-                      Mis Pedidos
-                    </Link>
+                    {isAdmin ? (
+                      <Link href="/admin" className="block px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                        Panel de administración
+                      </Link>
+                    ) : (
+                      <>
+                        <Link href="/perfil" className="block px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                          Mi Perfil
+                        </Link>
+                        <Link href="/pedidos" className="block px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                          Mis Pedidos
+                        </Link>
+                      </>
+                    )}
                     <div className="my-1 border-t border-border/40" />
                     <button
                       type="button"
@@ -200,12 +208,20 @@ export default function Navbar() {
               )}
               {!loading && user && (
                 <>
-                  <Link href="/perfil" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" onClick={() => setMobileOpen(false)}>
-                    Mi Perfil
-                  </Link>
-                  <Link href="/pedidos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" onClick={() => setMobileOpen(false)}>
-                    Mis Pedidos
-                  </Link>
+                  {isAdmin ? (
+                    <Link href="/admin" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" onClick={() => setMobileOpen(false)}>
+                      Panel de administración
+                    </Link>
+                  ) : (
+                    <>
+                      <Link href="/perfil" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" onClick={() => setMobileOpen(false)}>
+                        Mi Perfil
+                      </Link>
+                      <Link href="/pedidos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" onClick={() => setMobileOpen(false)}>
+                        Mis Pedidos
+                      </Link>
+                    </>
+                  )}
                   <button type="button" onClick={() => { signOut(); setMobileOpen(false); }} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground text-left">
                     Cerrar Sesión
                   </button>

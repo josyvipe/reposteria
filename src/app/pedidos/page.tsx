@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth, supabase } from "@/context/AuthContext";
 import { CUSTOMER_ORDER_HISTORY } from "@/lib/customer-order-history";
 import { formatCurrency } from "@/lib/format";
+import { getOrderStatusInfo } from "@/lib/order-status";
 
 interface Order {
   id: string;
@@ -21,15 +22,6 @@ interface Order {
   delivery_address: string | null;
   delivery_cost: number | null;
 }
-
-const statusLabels: Record<string, { label: string; color: string }> = {
-  pending: { label: "En preparación", color: "bg-amber-100 text-amber-900 dark:bg-amber-900/30 dark:text-amber-300" },
-  approved: { label: "Confirmado", color: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-300" },
-  delivered: { label: "Entregado", color: "bg-primary/10 text-[#743718] dark:text-primary" },
-  rejected: { label: "Rechazado", color: "bg-red-100 text-red-900 dark:bg-red-900/30 dark:text-red-300" },
-  cancelled: { label: "Cancelado", color: "bg-muted text-muted-foreground" },
-  refunded: { label: "Reembolsado", color: "bg-blue-100 text-blue-900 dark:bg-blue-900/30 dark:text-blue-300" },
-};
 
 export default function PedidosPage() {
   const { user, initialized } = useAuth();
@@ -121,7 +113,7 @@ export default function PedidosPage() {
       ) : (
         <div className="mt-7 space-y-4">
           {visibleOrders.map((order) => {
-            const status = statusLabels[order.status] ?? { label: order.status, color: "bg-muted text-muted-foreground" };
+            const status = getOrderStatusInfo(order.status);
             return (
               <article key={order.id} className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm">
                 <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">

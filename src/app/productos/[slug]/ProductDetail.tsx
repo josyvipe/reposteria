@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
 import { getProductAddonGroups } from "@/lib/addons";
 import { slugify } from "@/lib/slug";
+import { isOutOfStock, maxPurchaseQuantity } from "@/lib/stock";
 import type { Product, SelectedAddon } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/format";
@@ -33,6 +34,8 @@ export default function ProductDetail({ product }: ProductDetailProps) {
     () => addonGroups.flatMap((g) => g.addons),
     [addonGroups]
   );
+  const soldOut = isOutOfStock(product);
+  const maxQty = maxPurchaseQuantity(product, 99);
 
   const sizeExtraPrice = useMemo(() => {
     if (!selectedSize || !product.size_options) return 0;
@@ -65,6 +68,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   }, []);
 
   const handleAdd = () => {
+    if (soldOut) return;
     const addons: SelectedAddon[] = allProductAddons.flatMap((a) =>
       selectedAddons.has(a.id) ? [{ id: a.id, name: a.name, price: a.price }] : []
     );
@@ -116,6 +120,11 @@ export default function ProductDetail({ product }: ProductDetailProps) {
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
             <Badge className="absolute left-5 top-5 shadow-sm">Hecho al momento</Badge>
+            {soldOut && (
+              <Badge variant="destructive" className="absolute right-5 top-5 shadow-sm">
+                Agotado
+              </Badge>
+            )}
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
@@ -288,9 +297,10 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                   <span className="w-8 text-center text-sm font-semibold">{quantity}</span>
                   <button
                     type="button"
-                    onClick={() => setQuantity((q) => q + 1)}
-                    className="flex size-8 items-center justify-center rounded-md border border-border/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    onClick={() => setQuantity((q) => Math.min(q + 1, maxQty))}
+                    className="flex size-8 items-center justify-center rounded-md border border-border/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
                     aria-label="Aumentar cantidad"
+                    disabled={quantity >= maxQty || soldOut}
                   >
                     <Plus className="size-3.5" />
                   </button>
@@ -306,12 +316,22 @@ export default function ProductDetail({ product }: ProductDetailProps) {
             <Button
               size="lg"
               onClick={handleAdd}
+              disabled={soldOut}
               className="mt-4 w-full gap-2"
-              aria-label={`Agregar ${quantity} ${product.name} al carrito`}
+              aria-label={
+                soldOut
+                  ? `${product.name} agotado`
+                  : `Agregar ${quantity} ${product.name} al carrito`
+              }
             >
               <ShoppingBag data-icon="inline-start" aria-hidden="true" />
-              Agregar al carrito
+              {soldOut ? "Producto agotado" : "Agregar al carrito"}
             </Button>
+            {soldOut && product.stock === 0 && (
+              <p className="mt-2 text-center text-xs text-muted-foreground">
+                Este producto se agotó. Te avisamos cuando vuelva a estar disponible.
+              </p>
+            )}
           </Card>
         </div>
       </div>

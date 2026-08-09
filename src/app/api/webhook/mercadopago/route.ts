@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { MercadoPagoConfig, Payment } from "mercadopago";
 import { createClient } from "@supabase/supabase-js";
 import crypto from "node:crypto";
+import {
+  recordOrderEvent,
+  hasEmailBeenSent,
+  markEmailSent,
+} from "@/lib/order-events";
+import { sendOrderEmail } from "@/lib/email";
+import type { Order } from "@/lib/types";
 
 const accessToken = process.env.MP_ACCESS_TOKEN;
 if (!accessToken) {
@@ -93,7 +100,17 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Missing preference_id in payment" }, { status: 400 });
       }
 
-      await supabase
+      const { data: order, error: orderError } = await supabase
+        .from("orders")
+        .select("*")
+        .eq("preference_id", preferenceId)
+        .maybeSingle();
+
+      if (orderError) {
+        console.error("[webhook] Error fetching order:", orderError);
+      }
+
+      const { error: updateError } = await supabase
         .from("orders")
         .update({
           payment_id: String(paymentId),
@@ -101,6 +118,26 @@ export async function POST(request: Request) {
           updated_at: new Date().toISOString(),
         })
         .eq("preference_id", preferenceId);
+
+      if (updateError) {
+        console.error("[webhook] Error updating order:", updateError);
+      }
+
+      if (order && order.status !== mappedStatus) {
+        await recordOrderEvent(supabase, order.id, "status_changed", {
+          fromStatus: order.status,
+          toStatus: mappedStatus,
+          meta: { source: "webhook", payment_id: String(paymentId) },
+        });
+
+        // Confirmación de pago → notificar al cliente por email (deduplicado).
+        if (mappedStatus === "approved" && !(await hasEmailBeenSent(supabase, order.id, "confirmed"))) {
+          const result = await sendOrderEmail({ ...order, status: mappedStatus } as Order, "confirmed");
+          if (result.sent) {
+            await markEmailSent(supabase, order.id, "confirmed");
+          }
+        }
+      }
     }
 
     return NextResponse.json({ received: true });
