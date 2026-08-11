@@ -59,6 +59,7 @@ export interface Profile {
   phone: string | null;
   address: string | null;
   role: "customer" | "admin" | null;
+  points_balance: number;
   created_at: string;
 }
 
@@ -75,8 +76,43 @@ export interface Order {
   delivery_district: string | null;
   delivery_address: string | null;
   delivery_cost: number | null;
+  coupon_id: string | null;
+  coupon_code: string | null;
+  coupon_discount: number;
+  points_redeemed: number;
+  points_discount: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface Coupon {
+  id: string;
+  code: string;
+  type: "percent" | "fixed";
+  value: number;
+  min_order: number;
+  max_discount: number | null;
+  active: boolean;
+  usage_limit: number | null;
+  used_count: number;
+  expires_at: string | null;
+  starts_at: string | null;
+  created_at: string;
+}
+
+export interface Review {
+  id: string;
+  product_id: string;
+  user_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  author_name?: string | null;
+}
+
+export interface ReviewAggregate {
+  avg: number;
+  count: number;
 }
 
 export interface OrderEvent {

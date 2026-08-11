@@ -1,5 +1,5 @@
 import { supabase } from "@/context/AuthContext";
-import type { Order, OrderEvent, Product, Category } from "./types";
+import type { Order, OrderEvent, Product, Category, Coupon } from "./types";
 
 export interface OrderWithEvents extends Order {
   events?: OrderEvent[];
@@ -132,6 +132,55 @@ export async function updateAdminCategory(
 export async function deleteAdminCategory(categoryId: string): Promise<{ ok: boolean }> {
   return handle(
     await fetch(`/api/admin/categories/${categoryId}`, {
+      method: "DELETE",
+      ...(await withAuth()),
+    })
+  );
+}
+
+// ---- Cupones ----
+export async function getAdminCoupons(): Promise<Coupon[]> {
+  return handle(await fetch("/api/admin/coupons", await withAuth()));
+}
+
+export interface CouponInput {
+  code: string;
+  type: "percent" | "fixed";
+  value: number;
+  min_order: number;
+  max_discount: number | null;
+  active: boolean;
+  usage_limit: number | null;
+  starts_at: string | null;
+  expires_at: string | null;
+}
+
+export async function createAdminCoupon(input: CouponInput): Promise<Coupon> {
+  return handle(
+    await fetch("/api/admin/coupons", {
+      method: "POST",
+      ...(await withAuth()),
+      body: JSON.stringify(input),
+    })
+  );
+}
+
+export async function updateAdminCoupon(
+  couponId: string,
+  input: Partial<CouponInput>
+): Promise<Coupon> {
+  return handle(
+    await fetch(`/api/admin/coupons/${couponId}`, {
+      method: "PATCH",
+      ...(await withAuth()),
+      body: JSON.stringify(input),
+    })
+  );
+}
+
+export async function deleteAdminCoupon(couponId: string): Promise<{ ok: boolean }> {
+  return handle(
+    await fetch(`/api/admin/coupons/${couponId}`, {
       method: "DELETE",
       ...(await withAuth()),
     })

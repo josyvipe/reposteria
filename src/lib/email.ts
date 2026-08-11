@@ -1,31 +1,36 @@
-import { Resend } from "resend";
 import { optionalEnv } from "./server-env";
 import type { Order } from "./types";
-import { ORDER_STATUSES } from "./order-status";
+import { getOrderStatusInfo } from "./order-status";
 import { formatCurrency } from "./format";
 
-export type OrderEmailType = "confirmed" | "ready" | "on_way" | "delivered";
+export type OrderEmailType =
+  | "placed"
+  | "confirmed"
+  | "ready"
+  | "on_way"
+  | "delivered"
+  | "cancelled"
+  | "rejected"
+  | "refunded";
 
-interface ResendClient {
-  emails: {
-    send: (opts: {
-      from: string;
-      to: string[];
-      subject: string;
-      html: string;
-      text: string;
-    }) => Promise<unknown>;
-  };
+const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
+
+/**
+ * Envía correos de pedido vía Brevo (ex Sendinblue).
+ * Requiere las variables: BREVO_API_KEY y EMAIL_FROM (remitente verificado
+ * en Brevo). Si falta la API key o falla el envío, devuelve `sent: false`
+ * sin lanzar excepción para no interrumpir el flujo del pedido.
+ */
+export interface EmailSendResult {
+  sent: boolean;
+  reason?: string;
 }
 
-let resendClient: ResendClient | null | undefined;
-
-function getResend(): ResendClient | null {
-  if (resendClient === undefined) {
-    const apiKey = optionalEnv("RESEND_API_KEY");
-    resendClient = apiKey ? (new Resend(apiKey) as unknown as ResendClient) : null;
-  }
-  return resendClient;
+function parseSender(raw: string | undefined): { name: string; email: string } {
+  const value = (raw ?? "Llau Dì <pedidos@llau-di.pe>").trim();
+  const match = /^([^<]*)\s*<([^>]+)>$/.exec(value);
+  if (match) return { name: match[1].trim(), email: match[2].trim() };
+  return { name: "Llau Dì", email: value };
 }
 
 function escapeHtml(value: unknown): string {
@@ -41,6 +46,13 @@ const EMAIL_META: Record<
   OrderEmailType,
   { icon: string; title: string; subject: string; intro: string }
 > = {
+  placed: {
+    icon: "📥",
+    title: "Pedido en cola",
+    subject: "Recibimos tu pedido en Llau Dì",
+    intro:
+      "Recibimos tu pedido y está en la cola de preparación. Apenas confirmemos el pago te avisamos en este mismo correo.",
+  },
   confirmed: {
     icon: "✅",
     title: "Pedido confirmado",
@@ -67,6 +79,27 @@ const EMAIL_META: Record<
     subject: "Tu pedido en Llau Dì fue entregado",
     intro:
       "Tu pedido fue entregado. ¡Gracias por confiar en Llau Dì! Esperamos que lo disfrutes tanto como nosotros lo preparamos.",
+  },
+  cancelled: {
+    icon: "🗑️",
+    title: "Pedido cancelado",
+    subject: "Tu pedido en Llau Dì fue cancelado",
+    intro:
+      "Tu pedido fue cancelado. Si realizaste un pago, el reembolso se procesará en los próximos días según tu medio de pago.",
+  },
+  rejected: {
+    icon: "⚠️",
+    title: "Pago rechazado",
+    subject: "Tu pago en Llau Dì no pudo procesarse",
+    intro:
+      "Tu pago fue rechazado. Puedes intentar comprar nuevamente; si persiste el problema, contáctanos.",
+  },
+  refunded: {
+    icon: "↩️",
+    title: "Reembolso procesado",
+    subject: "Tu reembolso en Llau Dì fue procesado",
+    intro:
+      "El reembolso de tu pedido fue procesado con éxito. El dinero vuelve a tu medio de pago según los plazos del banco.",
   },
 };
 
@@ -97,6 +130,27 @@ function buildOrderEmail(order: Order, type: OrderEmailType) {
         )}`
       : "Recojo en nuestro local de Abancay";
 
+  const discountRows = [
+    Number(order.coupon_discount ?? 0) > 0
+      ? `<tr>
+          <td style="padding:8px 0;border-bottom:1px solid #f3e3d5;color:#8a421d;">Descuento cupón ${escapeHtml(
+            order.coupon_code ?? ""
+          )}</td>
+          <td style="padding:8px 0;border-bottom:1px solid #f3e3d5;text-align:right;white-space:nowrap;">-${formatCurrency(
+            Number(order.coupon_discount ?? 0)
+          )}</td>
+        </tr>`
+      : "",
+    Number(order.points_discount ?? 0) > 0
+      ? `<tr>
+          <td style="padding:8px 0;border-bottom:1px solid #f3e3d5;color:#8a421d;">Puntos canjeados</td>
+          <td style="padding:8px 0;border-bottom:1px solid #f3e3d5;text-align:right;white-space:nowrap;">-${formatCurrency(
+            Number(order.points_discount ?? 0)
+          )}</td>
+        </tr>`
+      : "",
+  ].join("");
+
   const html = `<!doctype html>
 <html lang="es">
 <head>
@@ -121,6 +175,7 @@ function buildOrderEmail(order: Order, type: OrderEmailType) {
       <div style="border:1px solid #f0e6da;border-radius:12px;padding:4px 16px 12px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#3c2a1c;">
           ${rows}
+          ${discountRows}
         </table>
         <p style="margin:12px 0 0;text-align:right;font-size:16px;font-weight:700;color:#8a421d;">
           Total: ${escapeHtml(formatCurrency(Number(order.total ?? 0)))}
@@ -136,7 +191,7 @@ function buildOrderEmail(order: Order, type: OrderEmailType) {
           order.id.slice(0, 8).toUpperCase()
         )}</p>
         <p style="margin:8px 0 0;"><span style="font-weight:600;color:#3c2a1c;">Estado:</span> ${
-          ORDER_STATUSES[order.status]?.label ?? order.status
+          getOrderStatusInfo(order.status).label
         }</p>
         <p style="margin:8px 0 0;font-size:12px;color:#9a7b61;">¿Tienes dudas? Contáctanos respondiendo a este mensaje o búscanos en redes como Llau Dì.</p>
       </div>
@@ -158,6 +213,12 @@ function buildOrderEmail(order: Order, type: OrderEmailType) {
           Number(i.unit_price) * Number(i.quantity)
         )}`
     ),
+    Number(order.coupon_discount ?? 0) > 0
+      ? `Cupón ${order.coupon_code}: -${formatCurrency(Number(order.coupon_discount ?? 0))}`
+      : "",
+    Number(order.points_discount ?? 0) > 0
+      ? `Puntos canjeados: -${formatCurrency(Number(order.points_discount ?? 0))}`
+      : "",
     `Total: ${formatCurrency(Number(order.total ?? 0))}`,
     `Entrega: ${deliveryLabel}${
       order.delivery_type === "delivery"
@@ -166,14 +227,11 @@ function buildOrderEmail(order: Order, type: OrderEmailType) {
     }`,
     "",
     "Llau Dì · Postres y desayunos en Abancay",
-  ].join("\n");
+  ]
+    .filter((line) => line !== "")
+    .join("\n");
 
   return { html, text, subject: meta.subject };
-}
-
-export interface EmailSendResult {
-  sent: boolean;
-  reason?: string;
 }
 
 /**
@@ -185,21 +243,36 @@ export async function sendOrderEmail(
   type: OrderEmailType,
   log: (msg: string) => void = console.warn
 ): Promise<EmailSendResult> {
-  const client = getResend();
+  const apiKey = optionalEnv("BREVO_API_KEY");
   const to = order.customer?.email?.trim();
   if (!to) return { sent: false, reason: "Cliente sin email" };
-  if (!client) return { sent: false, reason: "RESEND_API_KEY no configurada" };
+  if (!apiKey) return { sent: false, reason: "BREVO_API_KEY no configurada" };
 
   const payload = buildOrderEmail(order, type);
+  const sender = parseSender(optionalEnv("EMAIL_FROM"));
 
   try {
-    await client.emails.send({
-      from: optionalEnv("EMAIL_FROM") ?? "Llau Dì <pedidos@llau-di.pe>",
-      to: [to],
-      subject: payload.subject,
-      html: payload.html,
-      text: payload.text,
+    const response = await fetch(BREVO_API_URL, {
+      method: "POST",
+      headers: {
+        "api-key": apiKey,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: to }],
+        subject: payload.subject,
+        htmlContent: payload.html,
+        textContent: payload.text,
+      }),
     });
+
+    if (!response.ok) {
+      const detail = (await response.text().catch(() => "")).slice(0, 500);
+      throw new Error(`Brevo ${response.status}: ${detail}`);
+    }
+
     return { sent: true };
   } catch (error) {
     log(

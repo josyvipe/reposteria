@@ -12,6 +12,7 @@ import { useCart } from "@/context/CartContext";
 import { getProductAddonGroups } from "@/lib/addons";
 import { slugify } from "@/lib/slug";
 import { isOutOfStock, maxPurchaseQuantity } from "@/lib/stock";
+import ProductReviews from "./ProductReviews";
 import type { Product, SelectedAddon } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/format";
@@ -335,6 +336,8 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           </Card>
         </div>
       </div>
+
+      <ProductReviews productId={product.id} />
     </div>
   );
 }

@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Menu, ChevronDown, Truck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ShoppingBag, Menu, ChevronDown, Truck, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet";
 import CartSheet from "@/components/CartSheet";
+import SearchNav from "@/components/SearchNav";
 import { useState, useEffect, useRef } from "react";
 
 const navLinks = [
@@ -24,6 +26,7 @@ const legalLinks = [
 export default function Navbar() {
   const { totalItems } = useCart();
   const { user, isAdmin, loading, signOut } = useAuth();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [visible, setVisible] = useState(true);
   const lastScroll = useRef(0);
@@ -91,6 +94,16 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <SearchNav className="hidden w-56 lg:w-64 xl:block" />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="xl:hidden"
+            aria-label="Buscar productos"
+            onClick={() => router.push("/productos")}
+          >
+            <Search className="size-5" aria-hidden="true" />
+          </Button>
           <span className="hidden items-center gap-1.5 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary lg:inline-flex">
             <Truck className="size-3.5" aria-hidden="true" />
             Delivery S/ 5

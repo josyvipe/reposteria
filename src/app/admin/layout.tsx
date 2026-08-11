@@ -7,6 +7,7 @@ import {
   ClipboardList,
   ShoppingBasket,
   FolderTree,
+  Percent,
   LoaderCircle,
   ShieldAlert,
   ArrowLeft,
@@ -19,6 +20,7 @@ const adminLinks = [
   { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList, exact: false },
   { href: "/admin/productos", label: "Productos", icon: ShoppingBasket, exact: false },
   { href: "/admin/categorias", label: "Categorías", icon: FolderTree, exact: false },
+  { href: "/admin/cupones", label: "Cupones", icon: Percent, exact: false },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

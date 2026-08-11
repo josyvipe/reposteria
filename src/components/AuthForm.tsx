@@ -16,7 +16,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function AuthForm() {
   const router = useRouter();
-  const { user, initialized, signIn, signUp, resetPassword } = useAuth();
+  const { user, initialized, signIn, signUp, signInWithGoogle, resetPassword } = useAuth();
   const [mode, setMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -134,8 +134,45 @@ export default function AuthForm() {
         </button>
       )}
 
-      <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{title}</h1>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+<h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{title}</h1>
+  <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+
+  {mode !== "forgot" && (
+    <div className="mt-6">
+      <button
+        type="button"
+        onClick={async () => {
+          setFormError("");
+          setPending(true);
+          try {
+            const result = await signInWithGoogle();
+            if (result.error) {
+              setFormError(result.error);
+              setPending(false);
+            }
+          } catch {
+            setFormError("No pudimos iniciar con Google. Intenta nuevamente.");
+            setPending(false);
+          }
+        }}
+        disabled={pending}
+        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-border/70 bg-background text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+      >
+        <svg className="size-5" aria-hidden="true" viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.769 33.64 29.203 37 24 37c-7.18 0-13-5.82-13-13s5.82-13 13-13c3.318 0 6.276 1.133 8.619 3.008l5.655-5.655C34.758 5.017 29.683 3 24 3 12.406 3 3 12.406 3 24s9.406 21 21 21 21-9.406 21-21c0-1.361-.125-2.682-.389-3.917z" />
+          <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.318 0 6.276 1.133 8.619 3.008l5.655-5.655C34.758 5.017 29.683 3 24 3 16.318 3 9.656 7.337 6.306 14.691z" />
+          <path fill="#4CAF50" d="M24 45c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 45 24 45z" />
+          <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.361-.125-2.682-.389-3.917z" />
+        </svg>
+        Continuar con Google
+      </button>
+      <div className="mt-5 flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border/60" />
+        {mode === "register" ? "o regístrate con tu correo" : "o ingresa con tu correo"}
+        <span className="h-px flex-1 bg-border/60" />
+      </div>
+    </div>
+  )}
 
       {successMessage ? (
         <div className="mt-7 rounded-2xl border border-primary/20 bg-primary/5 p-5" role="status">

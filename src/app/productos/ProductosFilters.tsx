@@ -6,18 +6,27 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ProductCard from "@/components/ProductCard";
-import type { Product, Category } from "@/lib/types";
+import type { Product, Category, ReviewAggregate } from "@/lib/types";
 
 interface ProductosFiltersProps {
   products: Product[];
   categories: Category[];
+  reviewAggregates?: Map<string, ReviewAggregate>;
 }
 
-export default function ProductosFilters({ products, categories }: ProductosFiltersProps) {
+export default function ProductosFilters({ products, categories, reviewAggregates }: ProductosFiltersProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState("");
+  const requestedQuery = searchParams.get("q") ?? "";
+  const [searchQuery, setSearchQuery] = useState(requestedQuery);
+
+  // Mantiene el texto del buscador sincronizado cuando cambia la URL (p. ej. desde la navbar).
+  const [seenQuery, setSeenQuery] = useState(requestedQuery);
+  if (requestedQuery !== seenQuery) {
+    setSeenQuery(requestedQuery);
+    setSearchQuery(requestedQuery);
+  }
 
   const categoryMap = useMemo(
     () => new Map(categories.map((category) => [category.slug, category.id])),
@@ -179,7 +188,12 @@ export default function ProductosFilters({ products, categories }: ProductosFilt
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">
           {filtered.map((product, index) => (
-            <ProductCard key={product.id} product={product} priority={index < 4} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              priority={index < 4}
+              rating={reviewAggregates?.get(product.id)}
+            />
           ))}
         </div>
       )}

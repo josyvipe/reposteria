@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
+import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import { Toaster } from "sonner";
 import { SITE_URL } from "@/lib/config";
 
@@ -120,6 +121,7 @@ export default function RootLayout({
             <main id="contenido-principal" className="flex-1">{children}</main>
             <Footer />
             <Toaster position="top-right" richColors offset={80} />
+            <ServiceWorkerRegistration />
           </AuthProvider>
         </CartProvider>
       </body>

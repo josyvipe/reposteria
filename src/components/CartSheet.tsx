@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { CheckCircle2, LoaderCircle, Minus, Plus, Trash2, Store, Truck } from "lucide-react";
+import { CheckCircle2, Coins, LoaderCircle, Minus, Plus, Tag, Trash2, X, Store, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,8 @@ import {
   type DeliveryDistrict,
   type DeliveryType,
 } from "@/lib/delivery";
+import { MIN_REDEEM, solesToPoints, pointsToSoles } from "@/lib/points";
+import { formatCurrency } from "@/lib/format";
 import type { CartItem as CartItemType } from "@/lib/types";
 
 function itemUnitPrice(item: CartItemType): number {
@@ -97,16 +99,68 @@ function CartItemRow({ item }: { item: CartItemType }) {
 
 export default function CartSheet() {
   const { items, totalPrice, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [checkingOut, setCheckingOut] = useState(false);
   const [deliveryType, setDeliveryType] = useState<DeliveryType>("pickup");
   const [district, setDistrict] = useState<DeliveryDistrict>(DELIVERY_DISTRICTS[0]);
   const [address, setAddress] = useState("");
   const [useProfileAddress, setUseProfileAddress] = useState(false);
   const [loadingProfileAddress, setLoadingProfileAddress] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponApplied, setCouponApplied] = useState(false);
+  const [couponChecking, setCouponChecking] = useState(false);
+  const [couponDiscountState, setCouponDiscountState] = useState(0);
+  const [usePoints, setUsePoints] = useState(false);
 
   const deliveryCost = deliveryType === "delivery" ? DELIVERY_FEE : 0;
-  const grandTotal = totalPrice + deliveryCost;
+
+  const couponDiscount = couponApplied ? couponDiscountState : 0;
+
+  const pointsBalance = profile?.points_balance ?? 0;
+  const maxAffordableSoles = Math.max(0, totalPrice - couponDiscount);
+  const maxRedeemablePoints = solesToPoints(maxAffordableSoles);
+  const availablePoints = Math.min(pointsBalance, maxRedeemablePoints);
+  const pointsDiscount = usePoints ? pointsToSoles(Math.max(0, availablePoints)) : 0;
+  const pointsToRedeem = usePoints ? availablePoints : 0;
+
+  const grandTotal = Math.max(0, totalPrice + deliveryCost - couponDiscount - pointsDiscount);
+
+  async function applyCoupon() {
+    const code = couponCode.trim().toUpperCase();
+    if (!code) return toast.error("Escribe un código de cupón.");
+    if (couponChecking) return;
+    setCouponChecking(true);
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          total: totalPrice,
+          user_id: user?.id ?? null,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as { code?: string; discount?: number; error?: string } | null;
+      if (!res.ok || !data) {
+        toast.error(data?.error ?? "No se pudo aplicar el cupón.");
+        return;
+      }
+      setCouponApplied(true);
+      setCouponDiscountState(Number(data.discount) || 0);
+      setCouponCode(data.code ?? code);
+      toast.success(`Cupón ${data.code} aplicado: -${formatCurrency(Number(data.discount))}`);
+    } catch {
+      toast.error("No se pudo validar el cupón. Intenta nuevamente.");
+    } finally {
+      setCouponChecking(false);
+    }
+  }
+
+  function removeCoupon() {
+    setCouponApplied(false);
+    setCouponDiscountState(0);
+    setCouponCode("");
+  }
 
   async function handleUseProfileAddress(checked: boolean) {
     setUseProfileAddress(checked);
@@ -188,7 +242,76 @@ export default function CartSheet() {
           ))}
         </div>
 
-        <div className="mt-6 space-y-3">
+        <div className="mt-6 space-y-4">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Descuentos
+            </p>
+            {!couponApplied ? (
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Tag className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  <Input
+                    value={couponCode}
+                    onChange={(event) => setCouponCode(event.target.value.toUpperCase())}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void applyCoupon();
+                      }
+                    }}
+                    placeholder="Código de cupón"
+                    className="h-9 rounded-lg pl-9 pr-2"
+                    disabled={couponChecking}
+                    aria-label="Código de cupón"
+                  />
+                </div>
+                <Button variant="outline" size="sm" className="h-9 shrink-0" onClick={() => void applyCoupon()} disabled={couponChecking}>
+                  {couponChecking ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : "Aplicar"}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-300/50 bg-emerald-50 px-3 py-2 text-sm dark:bg-emerald-950/40">
+                <CheckCircle2 className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate">
+                  <span className="font-semibold text-foreground">{couponCode}</span>
+                  <span className="text-emerald-700 dark:text-emerald-400"> · -{formatCurrency(couponDiscount)}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={removeCoupon}
+                  className="rounded-full p-1 text-muted-foreground hover:bg-emerald-100 hover:text-foreground dark:hover:bg-emerald-900/50"
+                  aria-label="Quitar cupón"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
+            {user && pointsBalance >= MIN_REDEEM && (
+              <label className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={usePoints}
+                  onChange={(event) => setUsePoints(event.target.checked)}
+                  disabled={availablePoints <= 0}
+                  className="size-3.5 rounded border-border/60 accent-primary"
+                />
+                <Coins className="size-3.5 text-amber-500" aria-hidden="true" />
+                {usePoints ? (
+                  <span className="text-emerald-700 dark:text-emerald-400">
+                    Usamos {availablePoints} pts = -{formatCurrency(pointsDiscount)}
+                  </span>
+                ) : (
+                  <>
+                    Usar mis puntos (<span className="font-semibold text-foreground">{pointsBalance} pts</span>{" "}
+                    ≈ -{formatCurrency(pointsToSoles(pointsBalance))})
+                  </>
+                )}
+              </label>
+            )}
+          </div>
+
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Método de entrega
           </p>
@@ -300,6 +423,18 @@ export default function CartSheet() {
             )}
           </span>
         </div>
+        {couponDiscount > 0 && (
+          <div className="mb-1 flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">Cupón {couponCode}</span>
+            <span className="font-medium text-emerald-700 dark:text-emerald-400">-S/.{couponDiscount.toFixed(2)}</span>
+          </div>
+        )}
+        {pointsDiscount > 0 && (
+          <div className="mb-1 flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">Puntos ({pointsToRedeem} pts)</span>
+            <span className="font-medium text-emerald-700 dark:text-emerald-400">-S/.{pointsDiscount.toFixed(2)}</span>
+          </div>
+        )}
         <Separator className="mb-4" />
         <div className="mb-4 flex items-center justify-between">
           <span className="font-heading text-base font-semibold">Total</span>
@@ -336,6 +471,8 @@ export default function CartSheet() {
                   delivery_type: deliveryType,
                   delivery_district: deliveryType === "delivery" ? district : null,
                   delivery_address: deliveryType === "delivery" ? address.trim() : null,
+                  coupon_code: couponApplied ? couponCode : null,
+                  points_to_redeem: usePoints ? pointsToRedeem : 0,
                 }),
               });
 

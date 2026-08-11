@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { Layers3, Sparkles, Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { getProducts, getCategories } from "@/lib/products";
+import { getProducts, getCategories, getReviewAggregates } from "@/lib/products";
 import ProductosFilters from "./ProductosFilters";
 
 export const revalidate = 300;
@@ -22,7 +22,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ProductosPage() {
-  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
+  const [products, categories, reviewAggregates] = await Promise.all([
+    getProducts(),
+    getCategories(),
+    getReviewAggregates(),
+  ]);
   const previewProducts = products.filter((product) => product.image_url).slice(0, 3);
 
   return (
@@ -97,7 +101,11 @@ export default async function ProductosPage() {
           </div>
         }
       >
-        <ProductosFilters products={products} categories={categories} />
+        <ProductosFilters
+          products={products}
+          categories={categories}
+          reviewAggregates={reviewAggregates}
+        />
       </Suspense>
     </main>
   );

@@ -21,6 +21,33 @@ export interface AdminContext {
   role: "admin";
 }
 
+export interface UserContext {
+  userId: string;
+}
+
+/**
+ * Valida que el request venga de un usuario autenticado (cualquier rol).
+ * Uso: const auth = await requireUser(request); if (auth instanceof NextResponse) return auth;
+ */
+export async function requireUser(
+  request: Request
+): Promise<UserContext | NextResponse> {
+  const token =
+    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  if (!token) {
+    return NextResponse.json({ error: "Se requiere autenticación." }, { status: 401 });
+  }
+  const supabase = getServiceClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser(token);
+  if (error || !user) {
+    return NextResponse.json({ error: "Sesión inválida o expirada." }, { status: 401 });
+  }
+  return { userId: user.id };
+}
+
 /**
  * Valida que el request venga de un usuario admin.
  * Uso: const auth = await requireAdmin(req); if (auth instanceof NextResponse) return auth;

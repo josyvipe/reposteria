@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import SocialLinks from "@/components/SocialLinks";
 
 export default function Footer() {
   return (
@@ -14,6 +15,7 @@ export default function Footer() {
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               Delivery en Abancay y Tamburco por S/ 5.
             </p>
+            <SocialLinks />
           </div>
           <div>
             <h3 className="font-heading text-sm font-semibold text-foreground">Enlaces</h3>

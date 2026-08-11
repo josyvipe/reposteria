@@ -7,7 +7,7 @@ import {
   hasEmailBeenSent,
   markEmailSent,
 } from "@/lib/order-events";
-import { sendOrderEmail } from "@/lib/email";
+import { sendOrderEmail, type OrderEmailType } from "@/lib/email";
 import type { Order } from "@/lib/types";
 
 const accessToken = process.env.MP_ACCESS_TOKEN;
@@ -130,11 +130,18 @@ export async function POST(request: Request) {
           meta: { source: "webhook", payment_id: String(paymentId) },
         });
 
-        // Confirmación de pago → notificar al cliente por email (deduplicado).
-        if (mappedStatus === "approved" && !(await hasEmailBeenSent(supabase, order.id, "confirmed"))) {
-          const result = await sendOrderEmail({ ...order, status: mappedStatus } as Order, "confirmed");
+        // Notificación por email según el estado reportado por Mercado Pago.
+        const EMAIL_BY_MP_STATUS: Record<string, OrderEmailType> = {
+          approved: "confirmed",
+          cancelled: "cancelled",
+          rejected: "rejected",
+          refunded: "refunded",
+        };
+        const emailType = EMAIL_BY_MP_STATUS[mappedStatus];
+        if (emailType && !(await hasEmailBeenSent(supabase, order.id, emailType))) {
+          const result = await sendOrderEmail({ ...order, status: mappedStatus } as Order, emailType);
           if (result.sent) {
-            await markEmailSent(supabase, order.id, "confirmed");
+            await markEmailSent(supabase, order.id, emailType);
           }
         }
       }
